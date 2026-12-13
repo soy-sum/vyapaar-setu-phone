@@ -229,7 +229,13 @@ export function BuyerPage({ buyerId }: { buyerId: string }) {
         )}
         {active && (
           <Contained key={active} label="The live transcript">
-            <CallView callId={active} sellerName={seller?.name ?? "You"} />
+            <CallView
+              callId={active}
+              sellerName={seller?.name ?? "You"}
+              sellerLanguage={seller?.language ?? null}
+              sellerPlace={[seller?.business_name, seller?.city].filter(Boolean).join(", ") || null}
+              app={appView && ["live", "joining", "starting"].includes(appView.status) ? { muted: appView.muted, onMute: (muted) => appCall.current?.setMuted(muted), onHangup: () => appCall.current?.hangup() } : undefined}
+            />
           </Contained>
         )}
         {info && (
@@ -289,12 +295,16 @@ export function HistoryPage() {
 
 export function CallPage({ callId }: { callId: string }) {
   const [sellerName, setSellerName] = useState("You");
+  const [sellerLanguage, setSellerLanguage] = useState<string | null>(null);
+  const [sellerPlace, setSellerPlace] = useState<string | null>(null);
   useEffect(() => {
-    void api<Seller>("/profile").then((r) => r.ok && setSellerName(r.data.name));
+    void api<Seller>("/profile").then((r) => {
+      if (r.ok) { setSellerName(r.data.name); setSellerLanguage(r.data.language ?? null); setSellerPlace([r.data.business_name, r.data.city].filter(Boolean).join(", ") || null); }
+    });
   }, []);
   return (
     <SetuShell title="Deal call">
-      <CallView callId={callId} sellerName={sellerName} />
+      <CallView callId={callId} sellerName={sellerName} sellerLanguage={sellerLanguage} sellerPlace={sellerPlace} />
     </SetuShell>
   );
 }

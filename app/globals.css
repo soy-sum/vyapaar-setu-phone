@@ -113,6 +113,12 @@ select:not(:disabled) {
   --color-call-private-ink: #ffd27a;
   --color-call-private-ink-2: #ffe3a6;
   --color-end: #e5484d;
+  --color-call-live: #7ee0a8;
+  /* The mockups' #6B7380 is 3.5:1 on the call surface; this passes 4.5:1. */
+  --color-call-muted: #8a929e;
+  --color-call-dash: #3a404c;
+  --color-call-ink-soft: #d6dae0;
+  --color-call-on-plank: #d4ccff;
 }
 
 .setu-app {

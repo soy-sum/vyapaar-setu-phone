@@ -13,6 +13,7 @@ import { QuotationCard, type LiveData } from "./QuotationCard";
 import { BehindTheCall } from "./BehindTheCall";
 import type { TurnTrace } from "@/lib/finale/trace";
 import { languageName } from "./BuyersPage";
+import { LiveCall, type AppControls } from "./LiveCall";
 
 interface CallData {
   call: CallRow & { final_terms: unknown; quotation: unknown; buyer: { id: string; name: string; language: string; city?: string | null } | null; deal?: { id: string; title: string; status: string } };
@@ -52,11 +53,13 @@ function waStatus(result: { ok: boolean; error?: string } | undefined) {
 }
 
 /** A call's live transcript (polled every second until it ends), final terms and quotation. */
-export function CallView({ callId, sellerName = "You" }: { callId: string; sellerName?: string }) {
+export function CallView({ callId, sellerName = "You", sellerLanguage = null, sellerPlace = null, app }: { callId: string; sellerName?: string; sellerLanguage?: string | null; sellerPlace?: string | null; app?: AppControls }) {
   const [data, setData] = useState<CallData | null>(null);
   const [error, setError] = useState<string | null>(null);
   /** "Behind the call": off by default. */
   const [behind, setBehind] = useState(false);
+  /** The dark full-screen call view; the seller can minimise it to the page. */
+  const [full, setFull] = useState(true);
   const turns = useRef<TurnRow[]>([]);
   const end = useRef<HTMLLIElement>(null);
 
@@ -142,13 +145,37 @@ export function CallView({ callId, sellerName = "You" }: { callId: string; selle
   );
   const panel = behind ? <BehindTheCall traces={data.traces ?? []} names={{ seller: sellerName, buyer: buyerName }} /> : null;
 
+  const card = live?.card ? <QuotationCard live={live} callId={call.id} buyer={{ name: buyerName, city: call.buyer?.city, language: languageName(call.buyer?.language ?? "") }} ended={isFinished(call.status) || call.ended_at !== null} /> : null;
+  const running = !isFinished(call.status) && call.ended_at === null;
+
+  if (live?.card && running && full) {
+    return (
+      <LiveCall
+        callId={call.id}
+        live={live}
+        turns={data.turns}
+        startedAt={call.started_at}
+        ended={!running}
+        seller={{ name: sellerName, language: sellerLanguage, place: sellerPlace }}
+        buyer={{ name: buyerName, language: call.buyer?.language ?? "", city: call.buyer?.city }}
+        app={app}
+        behind={behind}
+        onBehind={setBehind}
+        panel={panel}
+        sheet={card}
+        onMinimise={() => setFull(false)}
+      />
+    );
+  }
+
   if (live?.card) {
     return (
       <div className={`mx-auto grid gap-5 ${behind ? "max-w-6xl lg:grid-cols-[minmax(0,36rem)_minmax(0,1fr)] lg:items-start" : "max-w-xl"}`}>
         <div className="grid gap-5">
+          {running && <button type="button" className="min-h-11 rounded-[10px] bg-call-bg px-4 font-semibold text-white" onClick={() => setFull(true)}>Back to the call screen</button>}
           {toggle}
           {dealLink()}
-          <QuotationCard live={live} callId={call.id} buyer={{ name: buyerName, city: call.buyer?.city, language: languageName(call.buyer?.language ?? "") }} ended={isFinished(call.status) || call.ended_at !== null} />
+          {card}
           {quotationSection()}
           {transcript}
         </div>
