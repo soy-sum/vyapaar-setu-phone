@@ -7,12 +7,12 @@ import { renderTerm, renderValue } from "@/lib/deal/lines";
 import type { FieldValue, Price, Quantity } from "@/lib/deal/types";
 import { api, END_TEXT, isFinished, problem, STATUS_TEXT } from "@/lib/finale/client";
 import type { CallRow, TurnRow } from "@/lib/finale/db";
-import { Chip, FileIcon, LockIcon } from "../Icons";
+import { FileIcon } from "../Icons";
+import { PrivateStrip, StatusPill } from "./parts";
 import { CARD, ErrorLine } from "./SetuShell";
 import { QuotationCard, type LiveData } from "./QuotationCard";
 import { BehindTheCall } from "./BehindTheCall";
 import type { TurnTrace } from "@/lib/finale/trace";
-import { languageName } from "./BuyersPage";
 import { LiveCall, type AppControls } from "./LiveCall";
 import { Connecting } from "./Connecting";
 import type { ReactNode } from "react";
@@ -38,7 +38,6 @@ interface QuotationInfo {
   whatsapp: Record<"seller" | "buyer", { ok: boolean; error?: string }>;
 }
 
-const statusTone = (status: string) => (status === "confirmed" ? "good" : status === "not_confirmed" ? "attention" : isFinished(status) ? "neutral" : "heard");
 
 const WA_TEXT: Record<string, string> = {
   WHATSAPP_NOT_SET: "WhatsApp not set",
@@ -99,7 +98,7 @@ export function CallView({ callId, sellerName = "You", sellerLanguage = null, se
     end.current?.scrollIntoView({ block: "nearest" });
   }, [count]);
 
-  if (!data) return <section className={CARD}><p className="text-muted">Loading the call…</p><ErrorLine text={error} /></section>;
+  if (!data) return <section className={CARD}><p className="text-ink-2">Loading the call…</p><ErrorLine text={error} /></section>;
   const { call } = data;
   const buyerName = call.buyer?.name ?? "Buyer";
   const terms = call.final_terms as FinalTerms | null;
@@ -110,26 +109,25 @@ export function CallView({ callId, sellerName = "You", sellerLanguage = null, se
   const transcript = (
       <section className={CARD} aria-live="polite">
         <div className="flex flex-wrap items-center gap-3">
-          <h2 className="font-display text-xl font-bold">Live transcript</h2>
-          <Chip tone={statusTone(call.status)}>{STATUS_TEXT[call.status] ?? call.status}</Chip>
-          {call.end_reason && <span className="text-sm text-muted">{END_TEXT[call.end_reason] ?? call.end_reason}</span>}
+          <h2 className="text-[17px] font-semibold">{isFinished(call.status) ? "What was said" : "Live transcript"}</h2>
+          <StatusPill text={STATUS_TEXT[call.status] ?? call.status} strong={call.status === "confirmed"} tone={call.status === "not_confirmed" ? "private" : undefined} />
+          {call.end_reason && <span className="text-sm text-ink-2">{END_TEXT[call.end_reason] ?? call.end_reason}</span>}
         </div>
         <ErrorLine text={error} />
-        {data.turns.length === 0 && <p className="mt-4 text-muted">{isFinished(call.status) ? "Nothing was said in this call." : "Waiting for the first words…"}</p>}
-        <ol className="mt-4 space-y-3">
+        {data.turns.length === 0 && <p className="mt-4 text-ink-2">{isFinished(call.status) ? "Nothing was said in this call." : "Waiting for the first words…"}</p>}
+        <ol className="mt-4 flex flex-col gap-2.5">
           {data.turns.map((turn) =>
             turn.visibility === "seller_only" ? (
-              <li key={turn.seq} className="rounded-xl border border-attention-edge bg-attention px-4 py-3 text-attention-ink">
-                <p className="flex items-center gap-1 text-[13px] font-semibold"><LockIcon className="size-4" />Setu, to you only</p>
-                <p lang={turn.lang ?? undefined} className="text-lg">{turn.original_text}</p>
+              <li key={turn.seq}>
+                <PrivateStrip title="Setu, to you only"><p lang={turn.lang ?? undefined}>{turn.original_text}</p></PrivateStrip>
               </li>
             ) : (
-              <li key={turn.seq} className={`rounded-2xl border border-line px-4 py-3 ${turn.speaker === "seller" ? "bg-seller-tint" : "bg-buyer-tint"}`}>
-                <p className={`text-[13px] font-semibold ${turn.speaker === "seller" ? "text-seller" : "text-buyer"}`}>{who(turn)}</p>
-                <p lang={turn.lang ?? undefined} className="text-xl leading-snug">{turn.original_text}</p>
+              <li key={turn.seq} className={`max-w-[85%] px-3.5 py-2.5 ${turn.speaker === "seller" ? "ml-auto rounded-[14px_14px_4px_14px] bg-primary-tint" : "mr-auto rounded-[14px_14px_14px_4px] border border-border bg-surface"}`}>
+                <p className="text-[12px] font-semibold text-ink-2">{who(turn)}</p>
+                <p lang={turn.lang ?? undefined} className="text-[16px] leading-snug">{turn.original_text}</p>
                 {turn.translated_text
-                  ? <p className="mt-1 text-muted">→ {turn.translated_text}</p>
-                  : <p className="mt-1 text-[13px] text-muted">Not passed on: Setu asked to check first.</p>}
+                  ? <p className="mt-0.5 text-[14px] text-ink-2">{turn.translated_text}</p>
+                  : <p className="mt-0.5 text-[13px] text-ink-2">Not passed on: Setu asked to check first.</p>}
               </li>
             ),
           )}
@@ -141,13 +139,13 @@ export function CallView({ callId, sellerName = "You", sellerLanguage = null, se
   // M6.3: with a live card, the card is the main element and the conversation sits beneath it.
   const toggle = (
     <label className="flex min-h-11 cursor-pointer items-center justify-end gap-2 text-sm font-semibold">
-      <input type="checkbox" checked={behind} onChange={(e) => setBehind(e.target.checked)} className="size-5" />
+      <input type="checkbox" checked={behind} onChange={(e) => setBehind(e.target.checked)} className="size-5 accent-primary" />
       Behind the call
     </label>
   );
   const panel = behind ? <BehindTheCall traces={data.traces ?? []} names={{ seller: sellerName, buyer: buyerName }} /> : null;
 
-  const card = live?.card ? <QuotationCard live={live} callId={call.id} buyer={{ name: buyerName, city: call.buyer?.city, language: languageName(call.buyer?.language ?? "") }} ended={isFinished(call.status) || call.ended_at !== null} /> : null;
+  const card = live?.card ? <QuotationCard live={live} callId={call.id} buyer={{ name: buyerName, city: call.buyer?.city, language: call.buyer?.language ?? "" }} ended={isFinished(call.status) || call.ended_at !== null} turns={data.turns} sellerLanguage={sellerLanguage} /> : null;
   const running = !isFinished(call.status) && call.ended_at === null;
 
   // While the phones ring: the Connecting screen, with the brief below.
@@ -179,7 +177,7 @@ export function CallView({ callId, sellerName = "You", sellerLanguage = null, se
     return (
       <div className={`mx-auto grid gap-5 ${behind ? "max-w-6xl lg:grid-cols-[minmax(0,36rem)_minmax(0,1fr)] lg:items-start" : "max-w-xl"}`}>
         <div className="grid gap-5">
-          {running && <button type="button" className="min-h-11 rounded-[10px] bg-call-bg px-4 font-semibold text-white" onClick={() => setFull(true)}>Back to the call screen</button>}
+          {running && <button type="button" className="min-h-12 rounded-[12px] bg-call-bg px-4 font-semibold text-white" onClick={() => setFull(true)}>Back to the call screen</button>}
           {toggle}
           {dealLink()}
           {card}
@@ -195,7 +193,7 @@ export function CallView({ callId, sellerName = "You", sellerLanguage = null, se
     if (!call.deal || !isFinished(call.status)) return null;
     return (
       <Link href={`/setu/deals/${call.deal.id}`} className={`${CARD} flex items-center justify-between gap-3 font-semibold`}>
-        <span>Deal: {call.deal.title}<span className="block text-sm font-normal text-muted">Summary, buyer&apos;s answer and the bill</span></span>
+        <span>Deal: {call.deal.title}<span className="block text-sm font-normal text-ink-2">Summary, buyer&apos;s answer and the bill</span></span>
         <span aria-hidden>→</span>
       </Link>
     );
@@ -205,17 +203,17 @@ export function CallView({ callId, sellerName = "You", sellerLanguage = null, se
     if (!(quotation || call.status === "confirmed")) return null;
     return (
           <section className={CARD}>
-            <h2 className="font-display text-xl font-bold">Quotation {quotation?.number ?? ""}</h2>
-            {!quotation && <p className="mt-2 text-muted">Being prepared…</p>}
+            <h2 className="text-[17px] font-semibold">Quotation {quotation?.number ?? ""}</h2>
+            {!quotation && <p className="mt-2 text-ink-2">Being prepared…</p>}
             {quotation && (
               <ul className="mt-3 space-y-2 text-sm">
                 {(["seller", "buyer"] as const).map((leg) => (
                   <li key={leg} className="flex flex-wrap items-center gap-2">
                     <FileIcon />
                     {data!.links[leg]
-                      ? <a className="font-semibold text-seller underline" href={data!.links[leg]} target="_blank" rel="noreferrer">{leg === "seller" ? "Your copy" : `${buyerName}'s copy`} (PDF)</a>
+                      ? <a className="font-semibold text-primary underline" href={data!.links[leg]} target="_blank" rel="noreferrer">{leg === "seller" ? "Your copy" : `${buyerName}'s copy`} (PDF)</a>
                       : <span className="font-semibold">{leg === "seller" ? "Your copy" : `${buyerName}'s copy`}</span>}
-                    <span className="basis-full pl-6 text-muted">{waStatus(quotation.whatsapp?.[leg])}</span>
+                    <span className="basis-full pl-6 text-ink-2">{waStatus(quotation.whatsapp?.[leg])}</span>
                   </li>
                 ))}
               </ul>
@@ -233,15 +231,15 @@ export function CallView({ callId, sellerName = "You", sellerLanguage = null, se
 
       <aside className="grid content-start gap-5">
         <section className={CARD}>
-          <h2 className="font-display text-xl font-bold">Final terms</h2>
+          <h2 className="text-[17px] font-semibold">Final terms</h2>
           {!terms || terms.lines.length === 0 ? (
-            <p className="mt-2 text-muted">{isFinished(call.status) ? "No terms were agreed." : "Filled in when the call ends."}</p>
+            <p className="mt-2 text-ink-2">{isFinished(call.status) ? "No terms were agreed." : "Filled in when the call ends."}</p>
           ) : (
             <div className="mt-3 space-y-2 tabular-nums">
               {terms.lines.map((line, i) => (
                 <div key={i}>
                   <p className="font-semibold">{line.product ?? "?"} {line.sizeMm ? `${line.sizeMm} mm` : ""}</p>
-                  <p className="text-muted">
+                  <p className="text-ink-2">
                     {line.quantity ? renderValue({ lineId: "", field: "quantity" }, line.quantity, "en-IN") : "—"} · {line.price ? renderValue({ lineId: "", field: "price" }, line.price, "en-IN") : "—"}
                   </p>
                 </div>
@@ -253,10 +251,10 @@ export function CallView({ callId, sellerName = "You", sellerLanguage = null, se
                 <dl className="mt-2 border-t border-line pt-2">
                   <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatINR(terms.totals.subtotal)}</dd></div>
                   <div className="flex justify-between"><dt>GST</dt><dd>{formatINR(terms.totals.gst)}</dd></div>
-                  <div className="flex justify-between font-bold"><dt>Total</dt><dd className="font-display text-2xl">{formatINR(terms.totals.total)}</dd></div>
+                  <div className="flex items-baseline justify-between font-bold"><dt>Total</dt><dd className="text-[26px]">{formatINR(terms.totals.total)}</dd></div>
                 </dl>
               )}
-              <p><Chip tone={terms.phase === "confirmed" ? "good" : "attention"}>{terms.phase === "confirmed" ? "Confirmed by both" : "Not confirmed"}</Chip></p>
+              <p><StatusPill text={terms.phase === "confirmed" ? "Confirmed by both" : "Not confirmed"} strong={terms.phase === "confirmed"} tone={terms.phase === "confirmed" ? undefined : "private"} /></p>
             </div>
           )}
         </section>

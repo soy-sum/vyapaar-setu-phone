@@ -9,8 +9,7 @@ import { useCallback, useEffect, useState } from "react";
 import { formatINR } from "@/lib/deal/format";
 import { api, dayText, problem } from "@/lib/finale/client";
 import type { CollectItem, Home, PingItem } from "@/lib/finale/home";
-import { SetuMark } from "./Logo";
-import { MiniPlanks } from "./parts";
+import { Empty, MiniPlanks } from "./parts";
 import { ErrorLine, SetuShell } from "./SetuShell";
 
 interface HomeData {
@@ -50,16 +49,6 @@ const MessageGlyph = () => (
 );
 const ROUND = "grid size-11 shrink-0 place-items-center rounded-full border-[1.5px] border-[#C9CFD8] bg-surface text-ink";
 const SMALL = "min-h-9 rounded-[10px] px-3 text-[13px] font-semibold disabled:opacity-60";
-
-/** An empty list: the mark, muted (DESIGN.md §2), and one line. */
-export function Empty({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex flex-col items-center gap-2 px-4 py-6 text-center">
-      <span className="opacity-40"><SetuMark size={48} /></span>
-      <p className="text-[14px] text-ink-2">{children}</p>
-    </div>
-  );
-}
 
 function CollectRow({ item, onDone }: { item: CollectItem; onDone: (message: string) => void }) {
   const [busy, setBusy] = useState<"remind" | "paid" | null>(null);

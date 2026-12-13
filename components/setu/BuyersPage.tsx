@@ -8,6 +8,7 @@ import { STATES } from "@/lib/finale/gst";
 import { LANGUAGES, type LanguageCode } from "@/lib/languages";
 import { Chip, PRIMARY, SECONDARY } from "../Icons";
 import { CARD, ErrorLine, INPUT, LABEL, SetuShell } from "./SetuShell";
+import { Empty } from "./parts";
 
 export function LanguageSelect({ id, value, onChange }: { id: string; value: LanguageCode; onChange: (code: LanguageCode) => void }) {
   return (
@@ -37,7 +38,7 @@ export function Profile() {
   useEffect(() => {
     void api<Seller>("/profile").then((r) => (r.ok ? setSeller(r.data) : setError(problem(r))));
   }, []);
-  if (!seller) return <section className={CARD}><h2 className="font-display text-xl font-bold">Your profile</h2><ErrorLine text={error} /></section>;
+  if (!seller) return <section className={CARD}><h2 className="text-[17px] font-semibold">Your profile</h2><ErrorLine text={error} /></section>;
 
   return (
     <form
@@ -57,7 +58,7 @@ export function Profile() {
         if (r.ok) { setSeller(r.data); setError(null); setSaved(true); } else setError(problem(r));
       }}
     >
-      <h2 className="font-display text-xl font-bold">Your profile</h2>
+      <h2 className="text-[17px] font-semibold">Your profile</h2>
       <p className="mt-1 text-sm text-muted">Setu rings this number first, and speaks to you in this language.</p>
       <div className="mt-4 grid gap-3 sm:grid-cols-3">
         <div><label className={LABEL} htmlFor="s-name">Name</label><input id="s-name" className={INPUT} value={seller.name} onChange={(e) => setSeller({ ...seller, name: e.target.value })} /></div>
@@ -65,7 +66,7 @@ export function Profile() {
         <div><label className={LABEL} htmlFor="s-lang">Language</label><LanguageSelect id="s-lang" value={seller.language} onChange={(language) => setSeller({ ...seller, language })} /></div>
       </div>
 
-      <h3 className="mt-6 font-display text-lg font-bold">Your business (for bills)</h3>
+      <h3 className="mt-6 text-[15px] font-semibold">Your business (for bills)</h3>
       <div className="mt-2 grid gap-3 sm:grid-cols-3">
         <div><label className={LABEL} htmlFor="s-business">Business name</label><input id="s-business" className={INPUT} value={seller.business_name ?? ""} onChange={(e) => setSeller({ ...seller, business_name: e.target.value })} /></div>
         <div><label className={LABEL} htmlFor="s-city">City</label><input id="s-city" className={INPUT} value={seller.city ?? ""} onChange={(e) => setSeller({ ...seller, city: e.target.value })} /></div>
@@ -81,7 +82,7 @@ export function Profile() {
         <div><label className={LABEL} htmlFor="s-cert">Certifications (optional)</label><input id="s-cert" className={INPUT} placeholder="ISO 9001, BIS" value={seller.certifications ?? ""} onChange={(e) => setSeller({ ...seller, certifications: e.target.value })} /></div>
       </div>
 
-      <h3 className="mt-6 font-display text-lg font-bold">On calls, unless you say otherwise</h3>
+      <h3 className="mt-6 text-[15px] font-semibold">On calls, unless you say otherwise</h3>
       <div className="mt-2 grid gap-3 sm:grid-cols-3">
         <div>
           <label className={LABEL} htmlFor="s-freight">Freight paid by</label>
@@ -120,17 +121,21 @@ export function BuyersPage() {
     <SetuShell title="Buyers">
       <div className="grid gap-5">
         <section className={CARD}>
-          <h2 className="font-display text-xl font-bold">Your buyers</h2>
+          <h2 className="text-[17px] font-semibold">Your buyers</h2>
           <ErrorLine text={error} />
-          {buyers?.length === 0 && <p className="mt-3 text-muted">No buyers yet. Add one below.</p>}
+          {buyers?.length === 0 && <Empty>No buyers yet. Add one below, then call them from their page.</Empty>}
           <ul className="mt-3 divide-y divide-line-soft">
             {buyers?.map((buyer) => (
               <li key={buyer.id}>
-                <Link href={`/setu/buyers/${buyer.id}`} className="flex flex-wrap items-center gap-3 py-3 hover:bg-surface-2">
-                  <span className="font-semibold">{buyer.name}</span>
-                  <span className="text-muted tabular-nums">{buyer.phone}</span>
-                  <span className="text-muted">{languageName(buyer.language)}{buyer.language_confirmed ? " · confirmed on a call" : ""}</span>
-                  <span className="ml-auto font-semibold text-seller">Open →</span>
+                <Link href={`/setu/buyers/${buyer.id}`} className="flex items-center gap-3 py-3">
+                  <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-full bg-primary-tint font-bold text-primary">{buyer.name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("")}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[15px] font-semibold">{buyer.name}</span>
+                    <span className="block text-[13px] text-ink-2 tabular-nums">
+                      {[buyer.city, buyer.phone].filter(Boolean).join(" · ")} · <span lang={buyer.language}>{LANGUAGES.find((l) => l.code === buyer.language)?.native ?? languageName(buyer.language)}</span>{buyer.language_confirmed ? " ✓" : ""}
+                    </span>
+                  </span>
+                  <span aria-hidden className="text-ink-2">›</span>
                 </Link>
               </li>
             ))}
@@ -144,7 +149,7 @@ export function BuyersPage() {
             if (r.ok) { setForm({ name: "", phone: "", language: form.language, city: "", state: "" }); setFormError(null); void load(); } else setFormError(problem(r));
           }}
         >
-          <h2 className="font-display text-xl font-bold">Add a buyer</h2>
+          <h2 className="text-[17px] font-semibold">Add a buyer</h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
             <div><label className={LABEL} htmlFor="b-name">Name</label><input id="b-name" className={INPUT} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
             <div><label className={LABEL} htmlFor="b-phone">Phone</label><input id="b-phone" inputMode="tel" placeholder="+91…" className={INPUT} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></div>

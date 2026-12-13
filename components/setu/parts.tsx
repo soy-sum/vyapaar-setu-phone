@@ -2,6 +2,7 @@
 // the private strip and the mini plank bar. Display only.
 
 import type { ReactNode } from "react";
+import { SetuMark } from "./Logo";
 
 /** Filled indigo circle with a white tick: the engine checked this figure. */
 export function CheckSeal({ size = 18, className = "" }: { size?: number; className?: string }) {
@@ -74,4 +75,14 @@ export function StatusPill({ text, strong = false, tone }: { text: string; stron
 /** Back arrow for page headers. */
 export function BackGlyph() {
   return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M15 5l-7 7 7 7" /></svg>;
+}
+
+/** An empty list: the mark, muted (DESIGN.md §2, 48 px at 40%), and one line. */
+export function Empty({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex flex-col items-center gap-2 px-4 py-6 text-center">
+      <span className="opacity-40"><SetuMark size={48} /></span>
+      <p className="text-[14px] text-ink-2">{children}</p>
+    </div>
+  );
 }

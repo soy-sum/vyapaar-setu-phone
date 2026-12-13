@@ -47,7 +47,7 @@ export function AppCallPanel({ view, buyer, onMute, onKey, onHangup }: Props) {
   return (
     <section className={`${CARD} border-seller-ring`} aria-live="polite">
       <div className="flex flex-wrap items-center gap-3">
-        <h2 className="font-display text-xl font-bold">Call from the app</h2>
+        <h2 className="text-[17px] font-semibold">Call from the app</h2>
         <Chip tone={view.status === "failed" ? "bad" : view.status === "ended" ? "neutral" : "heard"}>{live ? "Live" : view.status === "ended" ? "Ended" : view.status === "failed" ? "Failed" : "Connecting"}</Chip>
       </div>
       <p className="mt-3 text-2xl font-semibold">{prompt(view, buyer)}</p>

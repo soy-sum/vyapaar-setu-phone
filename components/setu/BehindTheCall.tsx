@@ -104,7 +104,7 @@ export function BehindTheCall({ traces, names }: { traces: TurnTrace[]; names: {
   return (
     <section className={CARD} aria-label="Behind the call">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-display text-xl font-bold">Behind the call</h2>
+        <h2 className="text-[17px] font-semibold">Behind the call</h2>
         <span className="flex items-center gap-1 text-[13px] text-muted"><LockIcon className="size-4" />Only you see this</span>
       </div>
       <p className="mt-1 text-sm text-muted">What Setu heard, what the AI proposed, and what our own checks did, turn by turn.</p>

@@ -31,7 +31,7 @@ function ResetDemo() {
 
   return (
     <section className={CARD}>
-      <h2 className="font-display text-xl font-bold">Reset demo</h2>
+      <h2 className="text-[17px] font-semibold">Reset demo</h2>
       <p className="mt-1 text-sm text-muted">Between demos: deletes all deals, calls and bills, and puts back the demo profile, products and two past deals.</p>
       <button type="button" className={`${SECONDARY} mt-3 text-bad-ink`} disabled={busy} onClick={() => void reset()}>
         {busy ? "Resetting…" : "Reset demo"}

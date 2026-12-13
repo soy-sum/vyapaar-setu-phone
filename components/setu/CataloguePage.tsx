@@ -7,6 +7,7 @@ import { api, problem } from "@/lib/finale/client";
 import type { Product } from "@/lib/finale/db";
 import { LockIcon, PRIMARY, SECONDARY } from "../Icons";
 import { CARD, ErrorLine, INPUT, LABEL, SetuShell } from "./SetuShell";
+import { Empty } from "./parts";
 
 type Draft = { product: string; unit: "box" | "kg"; floor_price: string; list_price: string; box_weight_kg: string; hsn_code: string; gst_rate: string };
 const EMPTY: Draft = { product: CATALOGUE[0].id, unit: "box", floor_price: "", list_price: "", box_weight_kg: "20", hsn_code: "8311", gst_rate: "" };
@@ -67,15 +68,18 @@ function Row({ product, onChanged }: { product: Product; onChanged: () => void }
   const [error, setError] = useState<string | null>(null);
   if (!draft) {
     return (
-      <li className="flex flex-wrap items-center gap-x-5 gap-y-1 py-3 tabular-nums">
-        <span className="font-semibold">{product.name} {product.size_grade} mm</span>
-        <span>per {product.unit}</span>
-        <span className="flex items-center gap-1 text-attention-ink"><LockIcon className="size-4" />lowest {formatINR(product.floor_price_paise / 100)}</span>
-        {product.list_price_paise !== null && <span className="text-muted">list {formatINR(product.list_price_paise / 100)}</span>}
-        {product.box_weight_kg !== null && <span className="text-muted">{product.box_weight_kg} kg / box</span>}
-        <span className={product.hsn_code ? "text-muted" : "text-attention-ink"}>{product.hsn_code ? `HSN ${product.hsn_code}` : "HSN not set"}</span>
-        {product.gst_rate != null && <span className="text-muted">GST {product.gst_rate}%</span>}
-        <button type="button" className={`${SECONDARY} ml-auto`} onClick={() => setDraft({ product: id, unit: product.unit, floor_price: rupees(product.floor_price_paise), list_price: rupees(product.list_price_paise), box_weight_kg: product.box_weight_kg === null ? "" : String(product.box_weight_kg), hsn_code: product.hsn_code ?? "", gst_rate: product.gst_rate == null ? "" : String(product.gst_rate) })}>Edit</button>
+      <li className="flex items-start gap-3 py-3 tabular-nums">
+        <div className="min-w-0 flex-1">
+          <p className="text-[15px] font-semibold">{product.name} {product.size_grade} mm <span className="text-[13px] font-normal text-ink-2">· per {product.unit}</span></p>
+          <p className="mt-0.5 flex flex-wrap gap-x-2 text-[13px] text-ink-2">
+            {product.list_price_paise !== null && <span>list {formatINR(product.list_price_paise / 100)}</span>}
+            {product.box_weight_kg !== null && <span>{product.box_weight_kg} kg / box</span>}
+            <span className={product.hsn_code ? "" : "rounded-[6px] bg-private-bg px-1.5 text-private-ink"}>{product.hsn_code ? `HSN ${product.hsn_code}` : "HSN not set"}</span>
+            {product.gst_rate != null && <span>GST {product.gst_rate}%</span>}
+          </p>
+          <span className="mt-1.5 inline-flex items-center gap-1 rounded-[10px] border border-private-border bg-private-bg px-2 py-0.5 text-[13px] text-private-ink"><LockIcon className="size-4" /><span className="sr-only">Only you see this: </span>lowest {formatINR(product.floor_price_paise / 100)}</span>
+        </div>
+        <button type="button" className="min-h-10 rounded-[10px] border-[1.5px] border-[#C9CFD8] bg-surface px-3 text-[14px] font-semibold" onClick={() => setDraft({ product: id, unit: product.unit, floor_price: rupees(product.floor_price_paise), list_price: rupees(product.list_price_paise), box_weight_kg: product.box_weight_kg === null ? "" : String(product.box_weight_kg), hsn_code: product.hsn_code ?? "", gst_rate: product.gst_rate == null ? "" : String(product.gst_rate) })}>Edit</button>
       </li>
     );
   }
@@ -121,10 +125,10 @@ export function CataloguePage() {
     <SetuShell title="Products">
       <div className="grid gap-5">
         <section className={CARD}>
-          <h2 className="font-display text-xl font-bold">Your products</h2>
+          <h2 className="text-[17px] font-semibold">Your products</h2>
           <p className="mt-1 flex items-center gap-1 text-sm text-muted"><LockIcon className="size-4" />Lowest prices are yours only. On a call Setu warns you privately; the buyer never hears them.</p>
           <ErrorLine text={error} />
-          {products?.length === 0 && <p className="mt-3 text-muted">No products yet.</p>}
+          {products?.length === 0 && <Empty>No products yet. Add one below; Setu then knows your lowest price on a call.</Empty>}
           <ul className="mt-2 divide-y divide-line-soft">
             {products?.map((p) => <Row key={p.id} product={p} onChanged={() => void load()} />)}
           </ul>
@@ -137,7 +141,7 @@ export function CataloguePage() {
             if (r.ok) { setDraft(EMPTY); setFormError(null); void load(); } else setFormError(r.status === 502 ? "That product and unit may already be in your catalogue." : problem(r));
           }}
         >
-          <h2 className="font-display text-xl font-bold">Add a product</h2>
+          <h2 className="text-[17px] font-semibold">Add a product</h2>
           <p className="mt-1 text-sm text-muted">Setu understands these electrodes on a call for now.</p>
           <div className="mt-4"><Fields draft={draft} set={setDraft} idPrefix="new" /></div>
           <button type="submit" className={`${PRIMARY} mt-4`}>Add product</button>

@@ -6,7 +6,7 @@ import { formatINR } from "@/lib/deal/format";
 import { AppCall, type AppCallView } from "@/lib/finale/app-call";
 import { api, DEAL_STATUS_TEXT, dayText, END_TEXT, isFinished, problem, STATUS_TEXT } from "@/lib/finale/client";
 import type { Buyer, Seller } from "@/lib/finale/db";
-import { Chip, PRIMARY, SECONDARY } from "../Icons";
+import { PRIMARY, SECONDARY } from "../Icons";
 import { AppCallPanel } from "./AppCallPanel";
 import { languageName, StateSelect } from "./BuyersPage";
 import { gstType } from "@/lib/finale/gst";
@@ -16,7 +16,7 @@ import { CARD, ErrorLine, INPUT, LABEL, SetuShell } from "./SetuShell";
 import type { BuyerBrief } from "@/lib/finale/brief";
 import { LANGUAGES } from "@/lib/languages";
 import { BeforeYouCall } from "./BeforeYouCall";
-import { BackGlyph, MiniPlanks, PrivateStrip, StatusPill } from "./parts";
+import { BackGlyph, Empty, MiniPlanks, PrivateStrip, StatusPill } from "./parts";
 
 export interface CallListItem {
   id: string;
@@ -30,17 +30,21 @@ export interface CallListItem {
 }
 
 export function CallList({ calls, showBuyer }: { calls: CallListItem[]; showBuyer: boolean }) {
-  if (calls.length === 0) return <p className="mt-3 text-muted">No calls yet.</p>;
+  if (calls.length === 0) return <Empty>No calls yet.</Empty>;
   return (
-    <ul className="mt-3 divide-y divide-line-soft">
+    <ul className="mt-1 divide-y divide-divider">
       {calls.map((call) => (
         <li key={call.id}>
-          <Link href={`/setu/calls/${call.id}`} className="flex flex-wrap items-center gap-3 py-3 tabular-nums hover:bg-surface-2">
-            <span>{new Date(call.started_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</span>
-            {showBuyer && <span className="font-semibold">{call.buyer}</span>}
-            <Chip tone={call.status === "confirmed" ? "good" : call.status === "not_confirmed" ? "attention" : isFinished(call.status) ? "neutral" : "heard"}>{STATUS_TEXT[call.status] ?? call.status}</Chip>
-            {call.end_reason && call.end_reason !== "confirmed" && <span className="text-sm text-muted">{END_TEXT[call.end_reason] ?? call.end_reason}</span>}
-            {call.total !== null && <span className="ml-auto font-semibold">{formatINR(call.total)}</span>}
+          <Link href={`/setu/calls/${call.id}`} className="flex items-center gap-3 py-3 tabular-nums">
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[15px] font-semibold">{showBuyer ? call.buyer : new Date(call.started_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</span>
+              <span className="block text-[13px] text-ink-2">
+                {showBuyer && `${new Date(call.started_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}`}
+                {call.end_reason && call.end_reason !== "confirmed" ? `${showBuyer ? " · " : ""}${END_TEXT[call.end_reason] ?? call.end_reason}` : ""}
+              </span>
+            </span>
+            {call.total !== null && <span className="font-semibold">{formatINR(call.total)}</span>}
+            <StatusPill text={STATUS_TEXT[call.status] ?? call.status} strong={call.status === "confirmed"} tone={call.status === "not_confirmed" ? "private" : undefined} />
           </Link>
         </li>
       ))}
@@ -336,7 +340,7 @@ export function HistoryPage() {
     void api<CallListItem[]>("/calls").then((r) => (r.ok ? setCalls(r.data) : setError(problem(r))));
   }, []);
   return (
-    <SetuShell title="Deal history">
+    <SetuShell title="Deals" subtitle="Every call, newest first. Open one for its deal.">
       <section className={CARD}>
         <ErrorLine text={error} />
         {calls && <CallList calls={calls} showBuyer />}
