@@ -10,6 +10,7 @@ import { api, problem } from "@/lib/finale/client";
 import { LANGUAGES, type LanguageCode } from "@/lib/languages";
 import { PRIMARY, SECONDARY } from "../Icons";
 import { CARD, ErrorLine, INPUT, LABEL } from "./SetuShell";
+import { SetuLogo } from "./Logo";
 
 const WORDS: Record<LanguageCode, { phone: string; send: string; code: string; sentTo: string; signIn: string; again: string }> = {
   "en-IN": { phone: "Your phone number", send: "Send code", code: "Code from the message", sentTo: "Code sent to", signIn: "Sign in", again: "Change number" },
@@ -51,7 +52,7 @@ export function SignInPage() {
 
   return (
     <main className="mx-auto max-w-md px-5 py-12">
-      <h1 className="font-display text-3xl font-bold">Vyapaar Setu</h1>
+      <h1><SetuLogo size={44} /></h1>
       {!language ? (
         <section className={`${CARD} mt-6`} aria-label="Choose your language">
           <p className="font-semibold">Choose your language · अपनी भाषा चुनें</p>

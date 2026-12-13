@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Review bill</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&amp;family=Hind+Siliguri:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.num{font-variant-numeric:tabular-nums}
+.bn{font-family:'Hind Siliguri','Hind',sans-serif}
+a{color:#2F3E9E}a:hover{color:#1E2A73}
+</style>
+</helmet>
+<div style="width: 390px; height: 900px; box-sizing: border-box; background: #EEF1F4; font-family: 'Hind', sans-serif; color: #14161A; display: flex; flex-direction: column">
+
+  <header style="background: #FFFFFF; padding: 12px 16px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #DCE1E7">
+    <a href="Deal.dc.html" aria-label="Back" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; color: #14161A"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <div style="flex: 1; font-size: 17px; font-weight: 600">Review bill</div>
+  </header>
+
+  <div style="margin: 14px 16px 0; background: #DCE1E7; border-radius: 12px; padding: 4px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px">
+    <button style="height: 40px; border: none; border-radius: 9px; background: #FFFFFF; font: 600 15px 'Hind', sans-serif; color: #14161A; box-shadow: 0 1px 2px rgba(20,22,26,0.12)">Proforma invoice</button>
+    <button style="height: 40px; border: none; border-radius: 9px; background: transparent; font: 500 15px 'Hind', sans-serif; color: #5A6370">Estimate</button>
+  </div>
+
+  <section style="margin: 14px 16px 0; background: #FFFFFF; border: 1px solid #DCE1E7; border-radius: 6px; padding: 16px; box-shadow: 0 2px 0 #DCE1E7, 0 4px 0 #E6EAEE">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px">
+      <div>
+        <div style="font-size: 16px; font-weight: 700; line-height: 1.2">Rathore Electrodes</div>
+        <div style="font-size: 12px; color: #5A6370; line-height: 1.5">Ludhiana, Punjab</div>
+        <div style="font-size: 12px; line-height: 1.5"><span style="color: #5A6370">GSTIN</span> <span style="background: #FFF4DC; padding: 0 4px; border-radius: 3px">[YOUR GSTIN]</span></div>
+      </div>
+      <div style="text-align: right">
+        <div style="font-size: 12px; font-weight: 700; color: #2F3E9E; letter-spacing: 0.04em">PROFORMA INVOICE</div>
+        <div class="num" style="font-size: 12px; color: #5A6370; line-height: 1.5">PI-0012 · 12 Dec 2026</div>
+      </div>
+    </div>
+    <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid #E8ECF0">
+      <div style="font-size: 12px; color: #5A6370">Bill to</div>
+      <div style="font-size: 14px; font-weight: 600; line-height: 1.4">Abhinav Traders · Kolkata, West Bengal</div>
+    </div>
+    <div style="margin-top: 12px; border-top: 1px solid #14161A; border-bottom: 1px solid #E8ECF0">
+      <div style="display: grid; grid-template-columns: 1.6fr 0.9fr 1fr 1.1fr; gap: 6px; font-size: 11px; font-weight: 600; color: #5A6370; padding: 6px 0">
+        <div>Item · HSN</div><div style="text-align: right">Qty</div><div style="text-align: right">Rate</div><div style="text-align: right">Amount</div>
+      </div>
+      <div class="num" style="display: grid; grid-template-columns: 1.6fr 0.9fr 1fr 1.1fr; gap: 6px; font-size: 13px; padding: 6px 0 8px">
+        <div>E6013 3.15 mm<br><span style="color: #5A6370; font-size: 11px">8311</span></div><div style="text-align: right">50 box</div><div style="text-align: right">₹1,480</div><div style="text-align: right">₹74,000</div>
+      </div>
+    </div>
+    <div class="num" style="font-size: 13px; line-height: 1.8; margin-top: 4px">
+      <div style="display: flex; justify-content: space-between"><span style="color: #5A6370">Taxable value</span><span>₹74,000</span></div>
+      <div style="display: flex; justify-content: space-between"><span style="color: #5A6370">IGST 18%</span><span>₹13,320</span></div>
+      <div style="display: flex; justify-content: space-between; font-size: 16px; font-weight: 700; border-top: 1px solid #14161A; margin-top: 4px; padding-top: 4px"><span>Total</span><span>₹87,320</span></div>
+    </div>
+    <div style="margin-top: 10px; font-size: 12px; color: #5A6370; line-height: 1.5">Freight to-pay · Delivery Kolkata by 20 Dec · <span class="num" style="color: #14161A; font-weight: 600">Payment due 11 Jan 2027</span></div>
+    <div style="margin-top: 6px; font-size: 11px; color: #5A6370">Terms as agreed on the call of 12 Dec and confirmed by the buyer on WhatsApp.</div>
+  </section>
+
+  <div style="margin: 14px 16px 0; display: flex; gap: 8px; flex-wrap: wrap">
+    <span style="font-size: 13px; background: #FFFFFF; border: 1px solid #DCE1E7; border-radius: 14px; padding: 4px 12px">Abhinav gets <span class="bn">বাংলা</span></span>
+    <span style="font-size: 13px; background: #FFFFFF; border: 1px solid #DCE1E7; border-radius: 14px; padding: 4px 12px">You get हिन्दी</span>
+    <span style="font-size: 13px; background: #FFFFFF; border: 1px solid #DCE1E7; border-radius: 14px; padding: 4px 12px">Figures locked from the call</span>
+  </div>
+
+  <div style="margin: 12px 16px 0; display: flex; gap: 10px; align-items: flex-start; background: #FFFFFF; border: 1px solid #DCE1E7; border-radius: 12px; padding: 10px 12px">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2F3E9E" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex: none; margin-top: 2px"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>
+    <div style="flex: 1; font-size: 14px; line-height: 1.45">Add your GSTIN once, and every bill carries it.</div>
+    <a href="#" style="font-size: 14px; font-weight: 600">Add</a>
+  </div>
+
+  <div style="flex: 1"></div>
+  <div style="background: #FFFFFF; border-top: 1px solid #DCE1E7; padding: 12px 16px 16px">
+    <a href="#" style="height: 52px; border-radius: 12px; background: #2F3E9E; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 600; text-decoration: none">Send bill to Abhinav on WhatsApp</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

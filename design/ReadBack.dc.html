@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Read-back – both confirm</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&amp;family=Hind+Siliguri:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.num{font-variant-numeric:tabular-nums}
+.bn{font-family:'Hind Siliguri','Hind',sans-serif}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 900px; box-sizing: border-box; background: #EEF1F4; font-family: 'Hind', sans-serif; color: #14161A; display: flex; flex-direction: column">
+
+  <header style="background: #FFFFFF; padding: 14px 16px 12px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #DCE1E7">
+    <div style="flex: 1; min-width: 0">
+      <div style="font-size: 18px; font-weight: 600; line-height: 1.2">Abhinav Traders</div>
+      <div style="font-size: 13px; color: #5A6370; line-height: 1.4">Kolkata · <span class="bn">বাংলা</span> · Returning buyer</div>
+    </div>
+    <div class="num" style="font-size: 14px; color: #5A6370">05:48</div>
+    <button style="height: 40px; padding: 0 14px; border-radius: 20px; border: 1.5px solid #B42318; background: #FFFFFF; color: #B42318; font: 600 14px 'Hind', sans-serif; cursor: pointer">End call</button>
+  </header>
+
+  <div style="margin: 12px 16px 0; background: #14161A; color: #FFFFFF; border-radius: 14px; padding: 12px 14px">
+    <div style="font-size: 16px; font-weight: 600; line-height: 1.2">Setu read the final terms to both of you</div>
+    <div style="font-size: 13px; color: #B9C0CA; line-height: 1.4">In Hindi to you, in Bengali to Abhinav</div>
+  </div>
+
+  <section style="position: relative; margin: 12px 16px 0; background: #FFFFFF; border: 1px solid #DCE1E7; border-radius: 16px; overflow: hidden">
+    <div style="padding: 14px 16px 10px; display: flex; align-items: baseline; justify-content: space-between">
+      <div>
+        <div style="font-size: 12px; font-weight: 600; color: #5A6370">Quotation</div>
+        <div style="font-size: 17px; font-weight: 600; line-height: 1.3">E6013 electrode · 3.15 mm</div>
+      </div>
+      <span style="font-size: 12px; font-weight: 600; color: #FFFFFF; background: #2F3E9E; border-radius: 10px; padding: 3px 10px">Agreed on call</span>
+    </div>
+    <div style="padding: 6px 16px 12px; border-top: 1px solid #E8ECF0">
+      <div class="num" style="display: flex; justify-content: space-between; font-size: 15px; line-height: 2"><span>50 boxes × ₹1,480 / box</span><span>₹74,000</span></div>
+      <div style="display: flex; justify-content: space-between; font-size: 15px; line-height: 2"><span style="color: #5A6370">Freight</span><span>To-pay, buyer bears</span></div>
+      <div style="display: flex; justify-content: space-between; font-size: 15px; line-height: 2"><span style="color: #5A6370">Delivery</span><span>Kolkata · by 20 Dec</span></div>
+      <div class="num" style="display: flex; justify-content: space-between; font-size: 15px; line-height: 2"><span style="color: #5A6370">Payment</span><span>30 days from the bill</span></div>
+      <div class="num" style="display: flex; justify-content: space-between; font-size: 15px; line-height: 2"><span style="color: #5A6370">IGST 18%</span><span>₹13,320</span></div>
+    </div>
+    <div class="num" style="padding: 12px 16px; background: #F6F8FA; border-top: 1px solid #E8ECF0; display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 15px; font-weight: 600">Total</span><span style="font-size: 30px; font-weight: 700">₹87,320</span></div>
+
+    <div aria-label="Confirmed by both" role="img" style="position: absolute; left: 82px; bottom: 6px; transform: rotate(-8deg); border: 3px solid #2F3E9E; border-radius: 8px; padding: 4px 12px; color: #2F3E9E; text-align: center; background: rgba(255,255,255,0.86)">
+      <div style="font-size: 24px; font-weight: 700; line-height: 1.1">पक्का</div>
+      <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.12em">CONFIRMED</div>
+    </div>
+  </section>
+
+  <div style="margin: 12px 16px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+    <div style="background: #FFFFFF; border: 1.5px solid #2F3E9E; border-radius: 14px; padding: 12px">
+      <div style="font-size: 13px; color: #5A6370">You</div>
+      <div style="display: flex; align-items: center; gap: 6px; margin-top: 2px">
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#2F3E9E"/><path d="M6 10.5l2.6 2.6L14 7.6" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div style="font-size: 16px; font-weight: 600">Confirmed</div>
+      </div>
+      <div style="font-size: 12px; color: #5A6370; margin-top: 2px">Tapped on screen</div>
+    </div>
+    <div style="background: #FFFFFF; border: 1.5px solid #2F3E9E; border-radius: 14px; padding: 12px">
+      <div style="font-size: 13px; color: #5A6370">Abhinav</div>
+      <div style="display: flex; align-items: center; gap: 6px; margin-top: 2px">
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#2F3E9E"/><path d="M6 10.5l2.6 2.6L14 7.6" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div style="font-size: 16px; font-weight: 600">Said yes</div>
+      </div>
+      <div style="font-size: 12px; color: #5A6370; margin-top: 2px">“<span class="bn">হ্যাঁ, ঠিক আছে</span>” on the call</div>
+    </div>
+  </div>
+
+  <div style="margin: 12px 16px 20px; background: #FFFFFF; border: 1px solid #DCE1E7; border-radius: 14px; padding: 12px 14px">
+    <div style="font-size: 13px; font-weight: 600; color: #5A6370">What happens next</div>
+    <div style="display: flex; gap: 10px; margin-top: 8px; align-items: flex-start">
+      <div style="flex: none; width: 22px; height: 22px; border-radius: 11px; background: #E8EBFA; color: #2F3E9E; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">1</div>
+      <div style="font-size: 14px; line-height: 1.45">Deal summary goes to Abhinav on WhatsApp, in Bengali</div>
+    </div>
+    <div style="display: flex; gap: 10px; margin-top: 8px; align-items: flex-start">
+      <div style="flex: none; width: 22px; height: 22px; border-radius: 11px; background: #E8EBFA; color: #2F3E9E; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">2</div>
+      <div style="font-size: 14px; line-height: 1.45">He replies 1 to confirm the order in writing</div>
+    </div>
+    <div style="display: flex; gap: 10px; margin-top: 8px; align-items: flex-start">
+      <div style="flex: none; width: 22px; height: 22px; border-radius: 11px; background: #E8EBFA; color: #2F3E9E; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">3</div>
+      <div style="font-size: 14px; line-height: 1.45">You review the bill and send it</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

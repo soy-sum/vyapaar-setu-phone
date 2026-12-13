@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { api, savePasscode } from "@/lib/finale/client";
 import { PRIMARY } from "../Icons";
+import { SetuLogo } from "./Logo";
 
 const NAV = [
   { href: "/setu", label: "Home" },
@@ -14,7 +15,7 @@ const NAV = [
   { href: "/setu/profile", label: "Profile" },
 ];
 
-export const CARD = "rounded-2xl border border-line bg-surface p-5";
+export const CARD = "rounded-[16px] border border-line bg-surface p-5";
 export const INPUT = "min-h-11 w-full rounded-[10px] border border-line bg-surface px-3 py-2 text-base";
 export const LABEL = "block text-[13px] font-medium text-muted";
 
@@ -45,7 +46,7 @@ export function SetuShell({ title, children }: { title: string; children: ReactN
             window.location.reload();
           }}
         >
-          <h1 className="font-display text-2xl font-bold">Vyapaar Setu</h1>
+          <h1 className="mb-6"><SetuLogo size={44} /></h1>
           <label className={`${LABEL} mt-4`} htmlFor="passcode">Passcode</label>
           <input id="passcode" type="password" autoComplete="current-password" className={`${INPUT} mt-1`} value={passcode} onChange={(e) => setPasscode(e.target.value)} />
           <button type="submit" className={`${PRIMARY} mt-4 w-full`}>Open</button>
@@ -58,30 +59,33 @@ export function SetuShell({ title, children }: { title: string; children: ReactN
   return (
     <div className="min-h-screen">
       <header className="border-b border-line bg-surface">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-5 py-3">
-          <Link href="/setu" className="font-display text-lg font-bold">Vyapaar Setu <span className="text-muted">· phone deals</span></Link>
-          <nav className="flex flex-wrap gap-1">
-            {NAV.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={path === item.href ? "page" : undefined}
-                className={`rounded-[10px] px-3 py-2 text-sm font-semibold ${path === item.href ? "bg-seller-tint text-seller" : "text-ink hover:bg-surface-2"}`}
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-          <span className="ml-auto flex items-center gap-4">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-1 px-4 py-2 sm:px-5">
+          <Link href="/setu" className="rounded-[10px] py-1"><SetuLogo size={26} /></Link>
+          <span className="ml-auto flex items-center gap-4 sm:order-last">
             {setup?.signedIn && (
-              <button type="button" className="text-sm text-muted underline" onClick={async () => { await fetch("/api/setu/auth/logout", { method: "POST" }); window.location.href = "/setu/sign-in"; }}>Sign out</button>
+              <button type="button" className="min-h-11 text-sm text-muted underline" onClick={async () => { await fetch("/api/setu/auth/logout", { method: "POST" }); window.location.href = "/setu/sign-in"; }}>Sign out</button>
             )}
             <Link href="/" className="text-sm text-muted underline">Browser demo</Link>
           </span>
+          <nav aria-label="Main" className="-mx-1 flex w-full gap-1 overflow-x-auto [scrollbar-width:none] sm:mx-0 sm:w-auto">
+            {NAV.map((item) => {
+              const current = item.href === "/setu" ? path === "/setu" : path?.startsWith(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={current ? "page" : undefined}
+                  className={`flex min-h-11 shrink-0 items-center rounded-[10px] px-3 text-[15px] font-semibold ${current ? "bg-primary-tint text-primary" : "text-ink-2 hover:text-ink"}`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-5 py-6">
-        <h1 className="font-display text-3xl font-bold">{title}</h1>
+      <main className="mx-auto max-w-5xl px-4 py-6 sm:px-5">
+        <h1 className="text-[26px] font-bold leading-tight sm:text-[30px]">{title}</h1>
         {setup && !setup.database && (
           <p role="status" className="mt-4 rounded-xl border border-attention-edge bg-attention px-4 py-3 text-attention-ink">
             Database not set: add SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY to the server&apos;s environment. The browser demo works without it.

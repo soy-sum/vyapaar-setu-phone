@@ -1,6 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="7" fill="#17212e"/>
-  <path d="M4 21c4-9 20-9 24 0" fill="none" stroke="#e39a12" stroke-width="3" stroke-linecap="round"/>
-  <path d="M4 25h24" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
-  <path d="M10 17.5V25M16 15v10M22 17.5V25" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" rx="220" fill="#FAF8F5"/><g transform="translate(512 512) scale(0.86) translate(-512 -515)"><defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="35" y1="0" x2="988" y2="0"><stop offset="0" stop-color="#312273"/><stop offset="0.27" stop-color="#352474"/><stop offset="0.5" stop-color="#62306B"/><stop offset="0.6" stop-color="#BA4C4D"/><stop offset="0.71" stop-color="#F1623A"/><stop offset="1" stop-color="#F86338"/></linearGradient></defs><path d="M35 491H988M107 491V471M168 491V425M225 491V373M281 491V291M342 491V368M399 425V553M445 551V662M506 602V754M563 547V652M614 420V542M665 491V368M711 491V276M773 491V353M834 491V414M901 491V455" fill="none" stroke="url(#g)" stroke-width="22" stroke-linecap="round"/></g></svg>

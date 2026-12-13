@@ -81,3 +81,84 @@ select:not(:disabled) {
     animation-iteration-count: 1 !important;
   }
 }
+
+/* Vyapaar Setu finale design (docs/design-guideline). Only the seller app (/setu) and its call
+   screens use these; the browser prototype keeps the tokens above. Inside .setu-app the old names
+   point at the new values, so every existing component takes the new look without a rewrite. */
+@theme {
+  --font-hind: Hind, "Hind Siliguri", "Noto Sans Gurmukhi", "Noto Sans Kannada", "Nirmala UI", sans-serif;
+
+  --color-bg: #eef1f4;
+  --color-border: #dce1e7;
+  --color-divider: #e8ecf0;
+  --color-ink-2: #5a6370;
+  --color-primary: #312273;
+  --color-primary-hover: #261a5c;
+  --color-primary-tint: #ece9f7;
+  --color-private-bg: #fff4dc;
+  --color-private-ink: #8a5a00;
+  --color-private-border: #f0d79b;
+  --color-danger: #b42318;
+  --color-paid: #1f6b45;
+  --color-paid-bg: #e3f4ea;
+
+  --color-call-bg: #0f1115;
+  --color-call-surface: #1a1d23;
+  --color-call-line: #2a2f3a;
+  --color-call-ink-2: #a9b1bc;
+  --color-call-accent: #b3a6ff;
+  --color-call-plank: #251c52;
+  --color-call-plank-new: #3b2b85;
+  --color-call-private: #33270a;
+  --color-call-private-ink: #ffd27a;
+  --color-call-private-ink-2: #ffe3a6;
+  --color-end: #e5484d;
+}
+
+.setu-app {
+  --font-sans: var(--font-hind);
+  --font-display: var(--font-hind);
+
+  --color-paper: var(--color-bg);
+  --color-surface: #ffffff;
+  --color-surface-2: #f6f8fa;
+  --color-line: var(--color-border);
+  --color-line-soft: var(--color-divider);
+  --color-ink: #14161a;
+  --color-muted: var(--color-ink-2);
+  --color-faint: #5f6875;
+
+  --color-seller: var(--color-primary);
+  --color-seller-hover: var(--color-primary-hover);
+  --color-seller-tint: var(--color-primary-tint);
+  --color-seller-ring: #cfc8ee;
+
+  --color-attention: var(--color-private-bg);
+  --color-attention-edge: var(--color-private-border);
+  --color-attention-ink: var(--color-private-ink);
+  --color-good: var(--color-paid-bg);
+  --color-good-ink: var(--color-paid);
+  --color-bad-edge: var(--color-danger);
+  --color-bad-ink: var(--color-danger);
+
+  color: var(--color-ink);
+  font-family: var(--font-hind);
+  /* Every amount and quantity lines up. */
+  font-variant-numeric: tabular-nums;
+}
+
+.setu-app :focus-visible {
+  outline-color: var(--color-primary);
+}
+
+/* Design motion 1–2 (reduced motion is honoured by the rule above). */
+@theme {
+  --animate-digits-in: digits-in 230ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  --animate-plank-fill: plank-fill 200ms ease-out;
+}
+@keyframes digits-in {
+  from { opacity: 0; transform: translateY(35%); }
+}
+@keyframes plank-fill {
+  from { transform: scaleX(0); }
+}
