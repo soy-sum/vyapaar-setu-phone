@@ -106,14 +106,21 @@ function Changed({ figure, by, size }: { figure: CardFigure; by: (party: "seller
     : <p className="mt-1.5 text-[17px] text-call-ink-2"><s>{from}</s> · {verb}</p>;
 }
 
-/** Only you see this: the floor gap for a rate on the tile. */
+/** "Floor ₹1,400 / box": her floor in words, for the private lines. */
+const floorText = (line: LiveCard["private"]["lines"][number]) =>
+  line.floor === null ? null : `floor ${formatINR(line.floor)}${line.unit ? ` / ${line.unit.replace("per_", "")}` : ""}`;
+
+/** Only you see this: her floor and the gap, for a rate on the tile. */
 function FloorChip({ card, latest }: { card: LiveCard; latest: KeyedFigure | null }) {
   if (!latest || latest.plank !== "rate") return null;
   const line = card.private.lines.find((l) => l.id === latest.lineId);
-  if (!line || line.aboveFloor === null) return null;
+  if (!line || line.floor === null) return null;
+  const below = line.aboveFloor !== null && line.aboveFloor < 0;
   return (
-    <p className="mt-3 inline-flex items-center gap-1.5 self-start rounded-[10px] bg-call-private px-2.5 py-1 text-[14px] font-semibold text-call-private-ink">
-      <Lock size={14} /><span className="sr-only">Only you see this: </span>{floorGapText(line.aboveFloor)}
+    <p className={`mt-3 inline-flex flex-wrap items-center gap-1.5 self-start rounded-[10px] bg-call-private px-2.5 py-1 text-[14px] font-semibold ${below ? "text-[#FFB4AB]" : "text-call-private-ink"}`}>
+      <Lock size={14} /><span className="sr-only">Only you see this: </span>
+      <span>{floorText(line)!.replace(/^f/, "F")}</span>
+      {line.aboveFloor !== null && <span>· {floorGapText(line.aboveFloor)}</span>}
     </p>
   );
 }
@@ -279,8 +286,8 @@ export function LiveCall({ callId, live, turns, startedAt, ended, seller, buyer,
   const insightFor = (skipLine: string | null) => {
     const others = card.private.lines.filter((l) => l.id !== skipLine);
     const rate = others.find((l) => l.aboveFloor !== null && l.aboveFloor < 0)
-      ?? (privateNote ? undefined : others.find((l) => l.aboveFloor !== null || l.lastRate));
-    if (rate) return `${rate.label}: ${[rate.aboveFloor !== null ? floorGapText(rate.aboveFloor) : null, rate.lastRate ? `last time ${rate.lastRate}` : null].filter(Boolean).join(" · ")}`;
+      ?? (privateNote ? undefined : others.find((l) => l.floor !== null || l.lastRate));
+    if (rate) return `${rate.label}: ${[floorText(rate), rate.aboveFloor !== null ? floorGapText(rate.aboveFloor) : null, rate.lastRate ? `last time ${rate.lastRate}` : null].filter(Boolean).join(" · ")}`;
     return privateNote?.original_text ?? null;
   };
   // Phone: the tile already shows the floor for a rate on it, so this line says something else.

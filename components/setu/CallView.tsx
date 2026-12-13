@@ -15,6 +15,7 @@ import { BehindTheCall } from "./BehindTheCall";
 import type { TurnTrace } from "@/lib/finale/trace";
 import { LiveCall, type AppControls } from "./LiveCall";
 import { Connecting } from "./Connecting";
+import { QuotationShareFor } from "./QuotationShare";
 import type { ReactNode } from "react";
 
 interface CallData {
@@ -192,10 +193,13 @@ export function CallView({ callId, sellerName = "You", sellerLanguage = null, se
   function dealLink() {
     if (!call.deal || !isFinished(call.status)) return null;
     return (
-      <Link href={`/setu/deals/${call.deal.id}`} className={`${CARD} flex items-center justify-between gap-3 font-semibold`}>
-        <span>Deal: {call.deal.title}<span className="block text-sm font-normal text-ink-2">Summary, buyer&apos;s answer and the bill</span></span>
-        <span aria-hidden>→</span>
-      </Link>
+      <div className="grid gap-3">
+        <QuotationShareFor dealId={call.deal.id} />
+        <Link href={`/setu/deals/${call.deal.id}`} className={`${CARD} flex items-center justify-between gap-3 font-semibold`}>
+          <span>Deal: {call.deal.title}<span className="block text-sm font-normal text-ink-2">Buyer&apos;s answer, status and the bill</span></span>
+          <span aria-hidden>→</span>
+        </Link>
+      </div>
     );
   }
 

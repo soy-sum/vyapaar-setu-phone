@@ -180,14 +180,17 @@ export function buildCard(state: DealState, context: CardContext = {}): LiveCard
       lines: state.lines.map((line) => {
         const item = catalogueFor(line);
         const price = line.price.value;
-        const floor = price?.unit ? floorIn(price.unit, item, state.floors) : null;
+        // Her floor shows as soon as the product is known (per box until a unit is said), so she
+        // has it in front of her before she quotes. Seller only, like every line here.
+        const floorUnit = price?.unit ?? "per_box";
+        const floor = floorIn(floorUnit, item, state.floors);
         const last = item ? context.lastRates?.[item.id] : undefined;
         return {
           id: line.id,
           label: lineLabel(line),
           aboveFloor: price && floor !== null ? price.amount - floor : null,
           floor,
-          unit: price?.unit ?? null,
+          unit: floor !== null ? floorUnit : null,
           lastRate: last?.unit ? renderValue({ lineId: line.id, field: "price" }, last, EN) : null,
         };
       }),

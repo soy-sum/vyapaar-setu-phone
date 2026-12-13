@@ -1,6 +1,6 @@
 import { withDb } from "@/lib/finale/api";
 import { todayInIndia } from "@/lib/finale/bill";
-import { buildHome, firstBillGaps } from "@/lib/finale/home";
+import { buildHome, firstBillGaps, quotationsFrom } from "@/lib/finale/home";
 import { planksLaid } from "@/lib/finale/brief";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +14,8 @@ export async function GET(request: Request) {
     return {
       seller: { name: seller.name, business: seller.business_name ?? null, language: seller.language },
       home,
+      /** Every quotation agreed on a call, by stage: waiting to be marked done → payment pending → paid. */
+      quotations: quotationsFrom(deals, buyers),
       /** Mini plank bars on open deals (display only). */
       laid: Object.fromEntries([...home.toCollect, ...home.toPing].map((item) => [item.dealId, planksLaid(terms.get(item.dealId))])),
       firstBill: firstBillGaps(seller, products),

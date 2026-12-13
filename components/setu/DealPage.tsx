@@ -17,6 +17,7 @@ import { FileIcon, SECONDARY } from "../Icons";
 import { languageName } from "./BuyersPage";
 import { SetuMark } from "./Logo";
 import { StatusPill } from "./parts";
+import { QuotationShare } from "./QuotationShare";
 import { CARD, ErrorLine, INPUT, LABEL, SetuShell } from "./SetuShell";
 
 interface DealData {
@@ -321,7 +322,6 @@ export function DealPage({ dealId }: { dealId: string }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [reviewing, setReviewing] = useState(false);
-  const [sellerCopy, setSellerCopy] = useState(false);
 
   const load = useCallback(async () => {
     const result = await api<DealData>(`/deals/${dealId}`);
@@ -359,7 +359,6 @@ export function DealPage({ dealId }: { dealId: string }) {
   const status = DEAL_STATUS_TEXT[deal.status] ?? { text: deal.status, tone: "neutral" as const };
   const total = (deal.terms as { totals?: { total?: number } } | null)?.totals?.total ?? null;
   const summary = data.documents.filter((d) => d.kind === "summary" && d.recipient === "buyer").at(-1);
-  const summaryCopy = data.documents.filter((d) => d.kind === "summary" && d.recipient === "seller").at(-1);
   const buyerFirst = firstName(buyer.name);
   const callHref = `/setu/buyers/${buyer.id}`;
 
@@ -377,7 +376,6 @@ export function DealPage({ dealId }: { dealId: string }) {
 
   const started = deal.created_at ? `Deal started ${shortDay(deal.created_at)}` : null;
   const subtitle = [deal.title.includes(buyer.name) ? null : buyer.name, started, `${data.calls.length} ${data.calls.length === 1 ? "call" : "calls"}`].filter(Boolean).join(" · ");
-  const shown = sellerCopy && summaryCopy ? summaryCopy : summary;
 
   return (
     <SetuShell title={deal.title} back={{ href: callHref }} subtitle={subtitle}>
@@ -399,20 +397,10 @@ export function DealPage({ dealId }: { dealId: string }) {
           <section className={CARD}><h2 className="text-[17px] font-semibold">Review bill</h2><p className="mt-1 text-ink-2">{DRAFT_ERROR[data.draftError ?? ""] ?? "The bill could not be drafted."}</p></section>
         )}
 
-        {shown?.text && (
-          <section className="rounded-[16px] border border-border bg-surface px-3.5 py-3">
-            <div className="flex items-baseline justify-between gap-2">
-              <h2 className="text-[13px] font-semibold text-ink-2">{sellerCopy && summaryCopy ? "Your copy of the summary" : `Summary ${buyerFirst} received`}</h2>
-              {summaryCopy?.text && (
-                <button type="button" className="min-h-11 text-[13px] font-semibold text-primary" onClick={() => setSellerCopy(!sellerCopy)}>
-                  {sellerCopy ? `${buyerFirst}'s copy` : `${data.seller.language ? languageName(data.seller.language) : "Your"} copy`}
-                </button>
-              )}
-            </div>
-            <p lang={shown.lang ?? undefined} className="mt-1 whitespace-pre-line rounded-[10px] bg-surface-2 px-3 py-2.5 text-[14px] leading-normal">{shown.text}</p>
-            {!shown.sent_at && <p className="mt-1.5 text-[13px] text-ink-2">{WA_NOT_SENT}</p>}
-          </section>
+        {deal.status !== "drafting" && (
+          <QuotationShare source={{ dealId: deal.id, title: deal.title, buyer, seller: data.seller, documents: data.documents, pdf: data.draft !== null }} />
         )}
+        {summary && !summary.sent_at && <p className="px-1 text-[13px] text-ink-2">{WA_NOT_SENT} Retry it below, or share it yourself.</p>}
 
         <section className={`${CARD} p-4`}>
           <h2 className="text-[13px] font-semibold text-ink-2">Sent on WhatsApp</h2>

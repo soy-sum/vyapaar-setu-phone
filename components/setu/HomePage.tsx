@@ -8,11 +8,63 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { formatINR } from "@/lib/deal/format";
 import { api, dayText, problem } from "@/lib/finale/client";
-import type { CollectItem, Home, PingItem } from "@/lib/finale/home";
-import { Empty, MiniPlanks } from "./parts";
+import type { CollectItem, Home, PingItem, QuoteItem } from "@/lib/finale/home";
+import { Empty, MiniPlanks, StatusPill } from "./parts";
 import { ErrorLine, SetuShell } from "./SetuShell";
 
+/** Quotations on Home: the stage of each, from its deal status (lib/finale/home.ts). */
+const STAGE_TEXT: Record<QuoteItem["stage"], string> = {
+  waiting: "Waiting to be marked done",
+  change_asked: "Change asked",
+  payment_pending: "Payment pending",
+  paid: "Payment completed",
+};
+
+function QuoteRow({ item, onDone }: { item: QuoteItem; onDone: (message: string) => void }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const action = item.stage === "waiting" || item.stage === "change_asked" ? "mark_confirmed" : item.stage === "payment_pending" ? "mark_paid" : null;
+
+  async function act() {
+    if (!action) return;
+    const question = action === "mark_confirmed"
+      ? `Mark the order from ${item.buyer} as done? Only if they confirmed it (on a call or a message). Payment is then pending.`
+      : `Mark ${item.amount !== null ? formatINR(item.amount) : "this order"} from ${item.buyer} as paid?`;
+    if (!window.confirm(question)) return;
+    setBusy(true);
+    setError(null);
+    // The same status moves as the deal page (lib/finale/deal-status.ts decides if they apply).
+    const result = await api(`/deals/${item.dealId}`, { method: "POST", body: { action } });
+    setBusy(false);
+    if (!result.ok) return setError(problem(result));
+    onDone(action === "mark_confirmed" ? `${item.buyer}'s order marked done. Payment is pending.` : `${item.buyer}'s payment marked completed.`);
+  }
+
+  return (
+    <li className="px-3.5 py-3">
+      <Link href={`/setu/deals/${item.dealId}`} className="flex items-baseline justify-between gap-2">
+        <span className="min-w-0 truncate text-[15px] font-semibold">{item.buyer}<span className="font-normal text-ink-2"> · {item.title}</span></span>
+        {item.amount !== null && <span className="text-[16px] font-bold tabular-nums">{formatINR(item.amount)}</span>}
+      </Link>
+      <div className="mt-1.5 flex flex-wrap items-center gap-2">
+        <span className="flex-1">
+          <StatusPill text={STAGE_TEXT[item.stage]} strong={item.stage === "payment_pending"} tone={item.stage === "paid" ? "paid" : item.stage === "change_asked" ? "private" : undefined} />
+          {item.stage === "payment_pending" && item.dueDate && <span className="ml-2 text-[13px] text-ink-2">due {dayText(item.dueDate)}</span>}
+          {item.stage === "paid" && <span className="ml-2 text-[13px] text-ink-2">{new Date(item.since).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</span>}
+        </span>
+        {action && (
+          <button type="button" className={`${SMALL} ${action === "mark_paid" ? "bg-primary text-white" : "border-[1.5px] border-primary bg-surface text-primary"}`} disabled={busy} onClick={() => void act()}>
+            {busy ? "Saving…" : action === "mark_paid" ? "Mark paid" : "Mark as done"}
+          </button>
+        )}
+      </div>
+      <ErrorLine text={error} />
+    </li>
+  );
+}
+
 interface HomeData {
+  quotations?: QuoteItem[];
   seller: { name: string; business?: string | null; language?: string };
   /** Planks laid per open deal. */
   laid?: Record<string, number>;
@@ -138,6 +190,22 @@ export function HomePage() {
           {home && home.toCollect.length === 0 && <Empty>Nobody owes you money right now. Bills you send show up here with their due date.</Empty>}
           <ul className="divide-y divide-divider">
             {home?.toCollect.map((item) => <CollectRow key={item.dealId} item={item} onDone={(message) => { setNotice(message); void load(); }} />)}
+          </ul>
+        </section>
+
+        {/* Quotations: waiting to be marked done → payment pending → payment completed */}
+        <div className="flex flex-wrap items-baseline justify-between gap-2 pt-3">
+          <h2 className="text-[16px] font-bold">Quotations</h2>
+          {data?.quotations && data.quotations.length > 0 && (
+            <p className="text-[13px] text-ink-2 tabular-nums">
+              {(["waiting", "payment_pending", "paid"] as const).map((stage) => `${data.quotations!.filter((q) => q.stage === stage).length} ${stage === "waiting" ? "waiting" : stage === "payment_pending" ? "payment pending" : "paid"}`).join(" · ")}
+            </p>
+          )}
+        </div>
+        <section className="rounded-[16px] border border-border bg-surface">
+          {data && (data.quotations ?? []).length === 0 && <Empty>No quotations yet. One appears here when a call ends with both saying yes.</Empty>}
+          <ul className="divide-y divide-divider">
+            {data?.quotations?.map((item) => <QuoteRow key={item.dealId} item={item} onDone={(message) => { setNotice(message); void load(); }} />)}
           </ul>
         </section>
 

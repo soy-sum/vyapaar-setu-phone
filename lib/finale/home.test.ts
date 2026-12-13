@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DealRow, Seller } from "./db";
-import { buildHome, daysBetween, firstBillGaps, lastRatesFrom } from "./home";
+import { buildHome, daysBetween, firstBillGaps, lastRatesFrom, quotationsFrom } from "./home";
 
 const terms = (total: number, price = 1480) => ({ lines: [{ product: "E6013", sizeMm: 2.5, quantity: { amount: 50, unit: "box" }, price: { amount: price, unit: "per_box" } }], totals: { total } });
 const deal = (id: string, over: Partial<DealRow>): DealRow => ({ id, seller_id: "s", buyer_id: "b1", title: `Deal ${id}`, status: "drafting", terms: null, still_to_agree: null, credit_days: null, bill_date: null, due_date: null, paid_at: null, created_at: "2026-12-01T00:00:00Z", updated_at: "2026-12-01T00:00:00Z", ...over });
@@ -60,5 +60,32 @@ describe("home", () => {
     ]);
     expect(rates).toEqual({ "E6013-2.5": { amount: 1460, unit: "per_box" } });
     expect(daysBetween("2026-12-31", "2027-01-02")).toBe(2);
+  });
+});
+
+describe("quotationsFrom", () => {
+  const NOW = Date.parse("2026-12-13T06:00:00Z");
+  const buyers = [{ id: "b1", name: "Ram" }];
+  const total = { totals: { total: 86140 } };
+
+  it("puts every agreed deal in one of the stages, from its status only", () => {
+    const items = quotationsFrom([
+      deal("d1", { status: "drafting" }),
+      deal("d2", { status: "agreed_on_call", terms: total, updated_at: "2026-12-13T05:00:00Z" }),
+      deal("d3", { status: "summary_sent", updated_at: "2026-12-12T05:00:00Z" }),
+      deal("d4", { status: "changes_asked" }),
+      deal("d5", { status: "order_confirmed" }),
+      deal("d6", { status: "bill_sent", due_date: "2027-01-12", updated_at: "2026-12-12T00:00:00Z" }),
+      deal("d7", { status: "paid", paid_at: "2026-12-10T05:00:00Z" }),
+    ], buyers, NOW);
+    expect(items.map((i) => [i.dealId, i.stage])).toEqual([
+      ["d2", "waiting"], ["d3", "waiting"], ["d4", "change_asked"], ["d6", "payment_pending"], ["d5", "payment_pending"], ["d7", "paid"],
+    ]);
+    expect(items[0]).toMatchObject({ buyer: "Ram", amount: 86140 });
+    expect(items.find((i) => i.dealId === "d6")?.dueDate).toBe("2027-01-12");
+  });
+
+  it("drops deals paid more than 30 days ago", () => {
+    expect(quotationsFrom([deal("old", { status: "paid", paid_at: "2026-10-01T00:00:00Z" })], buyers, NOW)).toEqual([]);
   });
 });

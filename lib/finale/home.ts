@@ -110,3 +110,46 @@ export function lastRatesFrom(deals: Pick<DealRow, "status" | "terms" | "updated
   }
   return rates;
 }
+
+/**
+ * Quotations on Home (13 Dec): every deal agreed on a call, in one of three stages, read from its
+ * status (lib/finale/deal-status.ts moves it; nothing here changes it):
+ * waiting to be marked done (agreed, summary sent) → payment pending (order confirmed, bill sent)
+ * → payment completed (paid). A change the buyer asked for is shown apart. Paid ones stay 30 days.
+ */
+export type QuoteStage = "waiting" | "change_asked" | "payment_pending" | "paid";
+
+export interface QuoteItem {
+  dealId: string;
+  title: string;
+  buyerId: string;
+  buyer: string;
+  amount: number | null;
+  stage: QuoteStage;
+  /** When it reached this stage (the deal's last change). */
+  since: string;
+  dueDate: string | null;
+}
+
+const STAGE: Partial<Record<DealRow["status"], QuoteStage>> = {
+  agreed_on_call: "waiting",
+  summary_sent: "waiting",
+  changes_asked: "change_asked",
+  order_confirmed: "payment_pending",
+  bill_sent: "payment_pending",
+  paid: "paid",
+};
+const STAGE_ORDER: QuoteStage[] = ["waiting", "change_asked", "payment_pending", "paid"];
+
+export function quotationsFrom(deals: DealRow[], buyers: Pick<Buyer, "id" | "name">[], now = Date.now()): QuoteItem[] {
+  const names = new Map(buyers.map((b) => [b.id, b.name]));
+  const items: QuoteItem[] = [];
+  for (const deal of deals) {
+    const stage = STAGE[deal.status];
+    if (!stage) continue;
+    const since = (stage === "paid" ? deal.paid_at : null) ?? deal.updated_at;
+    if (stage === "paid" && now - Date.parse(since) > 30 * DAY) continue;
+    items.push({ dealId: deal.id, title: deal.title, buyerId: deal.buyer_id, buyer: names.get(deal.buyer_id) ?? "Buyer", amount: dealTotal(deal), stage, since, dueDate: deal.due_date });
+  }
+  return items.sort((a, b) => STAGE_ORDER.indexOf(a.stage) - STAGE_ORDER.indexOf(b.stage) || b.since.localeCompare(a.since));
+}
