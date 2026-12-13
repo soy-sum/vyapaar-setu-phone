@@ -18,6 +18,7 @@ import { renderPacking, renderSum, renderTerm } from "@/lib/deal/lines";
 import type { Quotation } from "@/lib/deal/quotation";
 import { LABELS } from "@/lib/i18n/labels";
 import { MESSAGES } from "@/lib/i18n/messages";
+import { MARK_PATH, MARK_VIEWBOX } from "@/components/setu/logo-path";
 import type { Bill } from "@/lib/finale/bill";
 import { fill } from "@/lib/i18n/setu-lines";
 import type { LanguageCode } from "@/lib/languages";
@@ -113,12 +114,24 @@ export function pdfWriter(language: LanguageCode, title: string) {
     doc.x = 48;
   };
 
-  return { doc, write, rule, row, width, done };
+  /** The last line (DESIGN.md §2): "Sent via Vyapaar Setu" and the mark, 12 pt tall. The seller's name is the header. */
+  const footer = () => {
+    doc.moveDown(0.8);
+    const [vx, vy, vw, vh] = MARK_VIEWBOX.split(" ").map(Number);
+    const scale = 12 / vh;
+    const y = doc.y;
+    const gradient = doc.linearGradient(35, 0, 988, 0);
+    for (const [offset, color] of [[0, "#312273"], [0.5, "#62306B"], [0.6, "#BA4C4D"], [0.71, "#F1623A"], [1, "#F86338"]] as const) gradient.stop(offset, color);
+    doc.save().translate(48 - vx * scale, y - vy * scale).scale(scale).path(MARK_PATH).lineWidth(22).lineCap("round").stroke(gradient).restore();
+    write("Sent via Vyapaar Setu", { color: "#777777", size: 9, x: 48 + vw * scale + 6, y: y + 1.5, width: width - vw * scale - 6 });
+  };
+
+  return { doc, write, rule, row, width, done, footer };
 }
 
 export function quotationPdf(quotation: Quotation, language: LanguageCode, meta: QuotationMeta): Promise<Buffer> {
   const labels = LABELS[language];
-  const { doc, write, rule, row, width, done } = pdfWriter(language, `${labels.quotation} ${meta.number}`);
+  const { doc, write, rule, row, width, done, footer } = pdfWriter(language, `${labels.quotation} ${meta.number}`);
 
   const date = new Intl.DateTimeFormat(`${language}-u-nu-latn`, { day: "numeric", month: "long", year: "numeric" }).format(quotation.confirmedAt);
   write(`${labels.quotation} ${meta.number}`, { size: 20, bold: true });
@@ -149,7 +162,7 @@ export function quotationPdf(quotation: Quotation, language: LanguageCode, meta:
   doc.moveDown(0.8);
   const time = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" }).format(quotation.confirmedAt);
   write(fill(labels.confirmedAt, { time }), { color: "#555555", size: 10, x: 48, width });
-  write("Vyapaar Setu", { color: "#999999", size: 9, x: 48, width });
+  footer();
   doc.end();
   return done;
 }
@@ -161,19 +174,20 @@ export function quotationPdf(quotation: Quotation, language: LanguageCode, meta:
 export function billPdf(bill: Bill, language: LanguageCode): Promise<Buffer> {
   const m = MESSAGES[language].bill;
   const kind = bill.kind === "proforma" ? m.proforma : m.estimate;
-  const { doc, write, rule, row, width, done } = pdfWriter(language, `${kind} ${bill.number}`);
+  const { doc, write, rule, row, width, done, footer } = pdfWriter(language, `${kind} ${bill.number}`);
   const day = (iso: string) => new Intl.DateTimeFormat(`${language}-u-nu-latn`, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
   const place = (city: string | null, state: string | null) => [city, state].filter(Boolean).join(", ");
 
-  write(`${kind}`, { size: 20, bold: true });
-  write(`${m.number} ${bill.number} · ${m.date} ${day(bill.billDate)}`, { color: "#555555" });
-  if (bill.dueDate) write(`${m.due}: ${day(bill.dueDate)}`, { bold: true });
-  doc.moveDown(0.6);
-  write(`${m.seller}: ${bill.seller.business ?? bill.seller.name}`, { bold: true });
+  // The seller's business is the header (DESIGN.md §2); Setu appears only in the footer.
+  write(bill.seller.business ?? bill.seller.name, { size: 20, bold: true });
   if (place(bill.seller.city, bill.seller.state)) write(place(bill.seller.city, bill.seller.state), { color: "#444444" });
   if (bill.kind === "proforma" && bill.seller.gstin) write(`GSTIN: ${bill.seller.gstin}`, { color: "#444444" });
   if (bill.seller.certifications) write(bill.seller.certifications, { color: "#666666", size: 10 });
-  doc.moveDown(0.4);
+  rule();
+  write(`${kind}`, { size: 13, bold: true, color: "#312273" });
+  write(`${m.number} ${bill.number} · ${m.date} ${day(bill.billDate)}`, { color: "#555555" });
+  if (bill.dueDate) write(`${m.due}: ${day(bill.dueDate)}`, { bold: true });
+  doc.moveDown(0.6);
   write(`${m.buyer}: ${bill.buyer.company ?? bill.buyer.name}`, { bold: true });
   if (place(bill.buyer.city, bill.buyer.state)) write(place(bill.buyer.city, bill.buyer.state), { color: "#444444" });
   rule();
@@ -209,7 +223,7 @@ export function billPdf(bill: Bill, language: LanguageCode): Promise<Buffer> {
   if (bill.note) write(`${m.note}: ${bill.note}`, { x: 48, width });
   doc.moveDown(0.8);
   if (bill.kind === "estimate") write(m.notTaxInvoice, { color: "#555555", size: 10, x: 48, width });
-  write("Vyapaar Setu", { color: "#999999", size: 9, x: 48, width });
+  footer();
   doc.end();
   return done;
 }

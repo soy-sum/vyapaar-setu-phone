@@ -30,7 +30,7 @@ export async function GET(request: Request, { params }: Context) {
     return {
       deal,
       buyer: { id: buyer.id, name: buyer.name, city: buyer.city ?? null, language: buyer.language, phone: buyer.phone },
-      seller: { name: seller.name, billType: seller.bill_type ?? "estimate" },
+      seller: { name: seller.name, billType: seller.bill_type ?? "estimate", language: seller.language },
       documents,
       links,
       calls: calls.filter((c) => c.deal_id === deal.id).map(({ id: callId, status, end_reason, started_at }) => ({ id: callId, status, end_reason, started_at })),

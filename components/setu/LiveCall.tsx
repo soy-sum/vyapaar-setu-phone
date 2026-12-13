@@ -15,6 +15,8 @@ import { api, problem } from "@/lib/finale/client";
 import type { TurnRow } from "@/lib/finale/db";
 import { LANGUAGES } from "@/lib/languages";
 import { SetuLogo, SetuMark } from "./Logo";
+import { Stamp } from "./parts";
+import { ReadBack, wordsSinceReadBack } from "./ReadBack";
 import { talkLine, type LiveData } from "./QuotationCard";
 
 /** The seller's own controls, on a call from the app (a phone call has none: she has her phone). */
@@ -243,6 +245,8 @@ export function LiveCall({ callId, live, turns, startedAt, ended, seller, buyer,
   const privateNote = lastOf(turns, (t) => t.visibility === "seller_only");
   const unmatched = card.items.filter((i) => i.unmatched);
   const canConfirm = !ended && card.status === "reading_back" && card.readBack?.seller === null;
+  const readingBack = card.status !== "drafting";
+  const agreed = card.status === "agreed_on_call";
 
   /** "You said it · Setu is passing it on in Bengali", else what Setu is doing. */
   const doing = (() => {
@@ -253,6 +257,15 @@ export function LiveCall({ callId, live, turns, startedAt, ended, seller, buyer,
     }
     return talkLine(live.talk, buyerFirst, ended);
   })();
+
+  // Motion 3: one short buzz when both said yes (the read-back screen buzzes on a phone).
+  const buzzed = useRef(card.status === "agreed_on_call");
+  useEffect(() => {
+    if (card.status === "agreed_on_call" && !buzzed.current) {
+      buzzed.current = true;
+      if (window.matchMedia("(min-width: 1024px)").matches) navigator.vibrate?.(30);
+    }
+  }, [card.status]);
 
   const confirm = async () => {
     setBusy(true);
@@ -314,8 +327,27 @@ export function LiveCall({ callId, live, turns, startedAt, ended, seller, buyer,
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-call-bg text-white" role="region" aria-label="Live call">
+      {/* ── Phone: read-back, once Setu reads the terms back ───── */}
+      {readingBack && (
+        <div className="flex min-h-full flex-col bg-bg lg:hidden">
+          <ReadBack
+            live={live}
+            turns={turns}
+            seller={{ language: sellerLang }}
+            buyer={buyer}
+            clock={clock}
+            ended={ended}
+            canConfirm={canConfirm}
+            busy={busy}
+            onConfirm={() => void confirm()}
+            onEnd={app?.onHangup}
+            error={error}
+          />
+        </div>
+      )}
+
       {/* ── Phone (Main, CallRate) ─────────────────────────────── */}
-      <div className="mx-auto flex min-h-full max-w-[430px] flex-col px-4 pb-[22px] pt-[18px] lg:hidden">
+      <div className={`mx-auto min-h-full max-w-[430px] flex-col px-4 pb-[22px] pt-[18px] lg:hidden ${readingBack ? "hidden" : "flex"}`}>
         <header className="flex items-center gap-3">
           <SetuMark size={20} light className="shrink-0" />
           <div aria-hidden className="grid size-11 shrink-0 place-items-center rounded-full bg-call-line text-[16px] font-semibold">{initials(buyer.name)}</div>
@@ -422,7 +454,7 @@ export function LiveCall({ callId, live, turns, startedAt, ended, seller, buyer,
           {/* The arch */}
           <div className="relative flex flex-col items-center px-4">
             <p className="z-[1] mt-3.5 flex items-center gap-2.5 text-[15px] text-call-ink-soft" aria-live="polite"><Wave />{doing}</p>
-            <section aria-label="Latest figure" className="z-[1] mt-[34px] rounded-[26px] border-2 border-call-plank-new bg-call-bg px-6 pb-5 xl:px-[34px] pt-[18px] text-center shadow-[0_0_0_10px_var(--color-call-bg)]">
+            <section aria-label="Latest figure" className="relative z-[1] mt-[34px] rounded-[26px] border-2 border-call-plank-new bg-call-bg px-6 pb-5 xl:px-[34px] pt-[18px] text-center shadow-[0_0_0_10px_var(--color-call-bg)]">
               {latest?.figure.text ? (
                 <>
                   <div className="flex items-center justify-center gap-2 text-[15px] font-semibold text-call-ink-2">{tileLabel(latest)}{latest.figure.state === "confirmed" ? <Seal /> : <StateMark figure={latest.figure} />}</div>
@@ -433,9 +465,10 @@ export function LiveCall({ callId, live, turns, startedAt, ended, seller, buyer,
               ) : (
                 <p className="py-6 text-[22px] text-call-ink-2">The latest figure sits here, on the bridge.</p>
               )}
+              {agreed && <Stamp dark className="absolute -bottom-7 -right-10" />}
             </section>
             <svg aria-hidden width="620" height="220" viewBox="0 0 620 220" className="relative z-0 -mt-[64px] h-auto w-full max-w-[620px]">
-              <path d="M0 200 Q310 -40 620 200" fill="none" className="stroke-call-plank-new" strokeWidth="4" />
+              <path d="M0 200 Q310 -40 620 200" fill="none" className={agreed ? "stroke-call-accent transition-[stroke] duration-300" : "stroke-call-plank-new"} strokeWidth={agreed ? 6 : 4} strokeDasharray={card.status === "reading_back" ? "14 10" : undefined} />
               <g className="stroke-call-plank" strokeWidth="2">
                 <line x1="90" y1="128" x2="90" y2="200" /><line x1="170" y1="86" x2="170" y2="200" /><line x1="250" y1="66" x2="250" y2="200" /><line x1="370" y1="66" x2="370" y2="200" /><line x1="450" y1="86" x2="450" y2="200" /><line x1="530" y1="128" x2="530" y2="200" />
               </g>
@@ -452,6 +485,22 @@ export function LiveCall({ callId, live, turns, startedAt, ended, seller, buyer,
                 </p>
               </div>
             )}
+            {readingBack && (
+              <div className="z-[1] mt-4 grid w-full max-w-md grid-cols-2 gap-2.5" aria-live="polite">
+                {(["seller", "buyer"] as const).map((party) => {
+                  const answer = card.readBack?.[party] ?? null;
+                  const words = wordsSinceReadBack(turns, live.events, party);
+                  return (
+                    <div key={party} className={`rounded-[14px] bg-call-surface px-3 py-2.5 ${answer === true ? "border-[1.5px] border-call-accent" : answer === false ? "border-[1.5px] border-end" : "border-[1.5px] border-dashed border-call-dash"}`}>
+                      <p className="text-[13px] text-call-ink-2">{party === "seller" ? sellerFirst : buyerFirst}</p>
+                      <p className="flex items-center gap-1.5 text-[16px] font-semibold">{answer === true && <Seal />}{answer === null ? "Waiting…" : answer ? (party === "seller" ? "Confirmed" : "Said yes") : "Wants a change"}</p>
+                      {words && <p lang={words.lang ?? undefined} className="truncate text-[12px] text-call-ink-2">“{words.text}”</p>}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+            {card.status === "reading_back" && <p className="z-[1] mt-2 text-[14px] text-call-ink-2">Setu is reading the final terms to both of you</p>}
             <div className="z-[1] mt-5 w-full max-w-md">{confirmButton}</div>
             <div className="z-[1] mt-2 w-full max-w-md">{errorLine}</div>
           </div>

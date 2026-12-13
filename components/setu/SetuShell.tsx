@@ -6,6 +6,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { api, savePasscode } from "@/lib/finale/client";
 import { PRIMARY } from "../Icons";
 import { SetuLogo } from "./Logo";
+import { BackGlyph } from "./parts";
 
 const NAV = [
   { href: "/setu", label: "Home" },
@@ -22,7 +23,13 @@ export const LABEL = "block text-[13px] font-medium text-muted";
 type Setup = { database: boolean; callServer: boolean; signedIn?: boolean };
 
 /** The frame of every Setu page: navigation, what is not set up, and the passcode prompt. */
-export function SetuShell({ title, children }: { title: string; children: ReactNode }) {
+export function SetuShell({ title, children, back, subtitle }: {
+  title: string;
+  children: ReactNode;
+  /** A back arrow before the title: a page to go to, or an action. */
+  back?: { href: string } | { onClick: () => void };
+  subtitle?: ReactNode;
+}) {
   const path = usePathname();
   const [setup, setSetup] = useState<Setup | null>(null);
   const [locked, setLocked] = useState(false);
@@ -85,7 +92,15 @@ export function SetuShell({ title, children }: { title: string; children: ReactN
         </div>
       </header>
       <main className="mx-auto max-w-5xl px-4 py-6 sm:px-5">
-        <h1 className="text-[26px] font-bold leading-tight sm:text-[30px]">{title}</h1>
+        <div className="flex items-start gap-2">
+          {back && ("href" in back
+            ? <Link href={back.href} aria-label="Back" className="-ml-2 grid size-11 shrink-0 place-items-center rounded-[10px] text-ink"><BackGlyph /></Link>
+            : <button type="button" aria-label="Back" onClick={back.onClick} className="-ml-2 grid size-11 shrink-0 place-items-center rounded-[10px] text-ink"><BackGlyph /></button>)}
+          <div className="min-w-0">
+            <h1 className={`font-bold leading-tight ${back ? "pt-1.5 text-[22px] sm:text-[26px]" : "text-[26px] sm:text-[30px]"}`}>{title}</h1>
+            {subtitle && <p className="text-[13px] text-ink-2">{subtitle}</p>}
+          </div>
+        </div>
         {setup && !setup.database && (
           <p role="status" className="mt-4 rounded-xl border border-attention-edge bg-attention px-4 py-3 text-attention-ink">
             Database not set: add SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY to the server&apos;s environment. The browser demo works without it.

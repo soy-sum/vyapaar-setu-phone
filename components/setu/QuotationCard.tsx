@@ -9,7 +9,8 @@ import type { CardEvent, CardFigure, LiveCard } from "@/lib/deal/card";
 import { floorGapText } from "@/lib/deal/card";
 import { formatINR } from "@/lib/deal/format";
 import { api, problem } from "@/lib/finale/client";
-import { Chip, LockIcon, PRIMARY, TickIcon } from "../Icons";
+import { PRIMARY } from "../Icons";
+import { CheckSeal, PrivateStrip, Stamp, StatusPill } from "./parts";
 import { CARD, ErrorLine } from "./SetuShell";
 
 export interface LiveData {
@@ -19,10 +20,10 @@ export interface LiveData {
   at: string;
 }
 
-const STATUS: Record<LiveCard["status"], { text: string; tone: "heard" | "attention" | "good" }> = {
-  drafting: { text: "Drafting", tone: "heard" },
-  reading_back: { text: "Reading back…", tone: "attention" },
-  agreed_on_call: { text: "Agreed on call", tone: "good" },
+const STATUS: Record<LiveCard["status"], string> = {
+  drafting: "Drafting",
+  reading_back: "Reading back…",
+  agreed_on_call: "Agreed on call",
 };
 
 const OPENING = ["idle", "dialing_seller", "dialing_buyer", "buyer_language", "buyer_consent", "buyer_opening"];
@@ -40,21 +41,22 @@ export function talkLine(talk: LiveData["talk"], buyer: string, ended: boolean):
 }
 
 function Figure({ figure, by }: { figure: CardFigure; by: (party: "seller" | "buyer") => string }) {
-  if (figure.text === null) return <span className="text-faint">{figure.state === "checking" ? "Setu is checking…" : "—"}</span>;
+  if (figure.text === null) return <span className="text-ink-2">{figure.state === "checking" ? "Setu is checking…" : "—"}</span>;
+  // Checked: a seal. Confirming: a dashed indigo outline. Changed: old struck through, then who changed it.
   const box =
-    figure.state === "confirmed" ? "border border-good-edge bg-good text-good-ink"
-      : figure.state === "checking" ? "border border-dashed border-attention-edge bg-attention text-attention-ink"
-        : "border border-dashed border-line";
+    figure.state === "confirmed" ? "px-0"
+      : figure.state === "checking" ? "border border-dashed border-private-border bg-private-bg px-1.5 text-private-ink"
+        : "border-[1.5px] border-dashed border-primary px-1.5";
   return (
     <span className="inline-flex flex-wrap items-center gap-x-2">
-      {figure.changed && <s className="text-faint">{figure.changed.from}</s>}
-      <span className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 ${box}`}>
-        {figure.state === "confirmed" && <TickIcon className="size-4" />}
+      {figure.changed && <s className="text-ink-2">{figure.changed.from}</s>}
+      <span className={`inline-flex items-center gap-1.5 rounded-[8px] py-0.5 font-semibold ${box}`}>
+        {figure.state === "confirmed" && <CheckSeal />}
         {figure.text}
       </span>
-      {figure.state === "confirming" && <span className="text-[13px] text-muted">confirming…</span>}
-      {figure.state === "checking" && <span className="text-[13px] text-attention-ink">checking…</span>}
-      {figure.changed && <span className="text-[13px] text-muted">changed by {by(figure.changed.by)}</span>}
+      {figure.state === "confirming" && <span className="text-[13px] text-primary">confirming…</span>}
+      {figure.state === "checking" && <span className="text-[13px] text-private-ink">checking…</span>}
+      {figure.changed && <span className="text-[13px] text-ink-2">changed by {by(figure.changed.by)}</span>}
     </span>
   );
 }
@@ -69,11 +71,11 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 }
 
 function Slot({ who, answer }: { who: string; answer: boolean | null }) {
-  const tone = answer === true ? "border-good-edge bg-good text-good-ink" : answer === false ? "border-bad-edge bg-bad text-bad-ink" : "border-dashed border-line text-muted";
+  const tone = answer === true ? "border-primary" : answer === false ? "border-danger text-danger" : "border-dashed border-border text-ink-2";
   return (
-    <div className={`flex-1 rounded-xl border px-3 py-2 text-center ${tone}`}>
-      <p className="text-[13px] font-medium">{who}</p>
-      <p className="font-display text-lg font-bold">{answer === true ? "Yes" : answer === false ? "No" : "…"}</p>
+    <div className={`flex-1 rounded-[14px] border-[1.5px] bg-surface p-3 ${tone}`}>
+      <p className="text-[13px] text-ink-2">{who}</p>
+      <p className="mt-0.5 flex items-center gap-1.5 text-[16px] font-semibold">{answer === true && <CheckSeal size={20} />}{answer === true ? "Said yes" : answer === false ? "Wants a change" : "Waiting…"}</p>
     </div>
   );
 }
@@ -90,7 +92,7 @@ function PickProduct({ said, choices, busy, onPick }: {
 }) {
   const [value, setValue] = useState("");
   return (
-    <div className="mt-2 rounded-xl border border-attention-edge bg-attention px-3 py-2 text-attention-ink">
+    <div className="mt-2 rounded-[14px] border border-private-border bg-private-bg px-3 py-2 text-private-ink">
       <p className="text-sm font-semibold">Which product is “{said}”? The call goes on; pick it before the deal is closed.</p>
       <div className="mt-2 flex flex-wrap gap-2">
         <select aria-label={`Product for ${said}`} className="min-h-11 flex-1 rounded-[10px] border border-line bg-surface px-2 text-ink" value={value} onChange={(e) => setValue(e.target.value)}>
@@ -151,12 +153,12 @@ export function QuotationCard({
         <p className="font-semibold">
           {buyer.name}{buyer.city ? ` · ${buyer.city}` : ""} · <span className="text-muted">{buyer.language}</span>
         </p>
-        <Chip tone={status.tone}>{status.text}</Chip>
+        <StatusPill text={status} strong={card.status === "agreed_on_call"} />
       </div>
-      <p className="mt-3 rounded-xl bg-surface-2 px-3 py-2 font-display text-lg font-semibold">{talkLine(live.talk, buyer.name, ended)}</p>
+      <p className="mt-3 rounded-[12px] bg-surface-2 px-3 py-2 text-[17px] font-semibold">{talkLine(live.talk, buyer.name, ended)}</p>
 
       {/* 2. Items */}
-      <h3 className="mt-4 text-[13px] font-semibold uppercase tracking-wide text-muted">Items</h3>
+      <h3 className="mt-4 text-[13px] font-semibold text-ink-2">Items</h3>
       {card.items.length === 0 ? (
         <p className="mt-1 text-muted">Nothing yet. Items appear as they are said.</p>
       ) : (
@@ -185,7 +187,7 @@ export function QuotationCard({
       )}
 
       {/* 3. Terms */}
-      <h3 className="mt-4 text-[13px] font-semibold uppercase tracking-wide text-muted">Terms</h3>
+      <h3 className="mt-4 text-[13px] font-semibold text-ink-2">Terms</h3>
       <dl className="mt-1 divide-y divide-line-soft">
         <Row label="Freight"><Figure figure={card.terms.freight} by={by} /></Row>
         <Row label="Delivery"><Figure figure={card.terms.delivery} by={by} /></Row>
@@ -199,7 +201,8 @@ export function QuotationCard({
 
       {/* 4. Totals */}
       {totals && (
-        <dl className="mt-3 border-t border-line pt-2">
+        <dl className="relative mt-3 border-t border-line pt-2">
+          {card.status === "agreed_on_call" && <Stamp className="absolute bottom-0 left-4" />}
           <Row label="Subtotal">{formatINR(totals.subtotal)}</Row>
           <Row label={gstLabel}>
             {totals.inclusive ? `${formatINR(totals.gst)} (included)` : formatINR(totals.gst)}
@@ -207,7 +210,7 @@ export function QuotationCard({
           </Row>
           <div className="flex items-baseline justify-between pt-1">
             <dt className="font-semibold">Grand total</dt>
-            <dd className="font-display text-3xl font-bold">{formatINR(totals.total)}</dd>
+            <dd className="text-[30px] font-bold">{formatINR(totals.total)}</dd>
           </div>
           {totals.gstType === null && <p className="text-[13px] text-muted">IGST or CGST + SGST is shown once both states are set.</p>}
         </dl>
@@ -215,8 +218,8 @@ export function QuotationCard({
 
       {/* 5. Still to agree */}
       {card.stillToAgree.length > 0 && !ended && (
-        <div className="mt-4 rounded-xl border border-attention-edge bg-attention px-3 py-2 text-attention-ink">
-          <p className="font-semibold">Still to agree</p>
+        <div className="mt-4 rounded-[14px] border-[1.5px] border-dashed border-primary px-3 py-2">
+          <p className="font-semibold text-primary">Still to agree</p>
           <ul className="mt-1 space-y-1">
             {card.stillToAgree.map((missing) => (
               <li key={missing.key} className="flex items-center justify-between gap-2">
@@ -235,7 +238,7 @@ export function QuotationCard({
       {/* Read-back: the two answers, and the seller's Confirm */}
       {card.readBack && (
         <div className="mt-4">
-          {card.status === "reading_back" && <p className="mb-2 font-semibold">Setu is reading the terms back to both of you…</p>}
+          {card.status === "reading_back" && <p className="mb-2 font-semibold">Setu is reading the final terms to both of you…</p>}
           <div className="flex gap-3">
             <Slot who="You" answer={card.readBack.seller} />
             <Slot who={buyer.name} answer={card.readBack.buyer} />
@@ -245,18 +248,17 @@ export function QuotationCard({
 
       {/* 6. Private strip */}
       {card.private.lines.some((line) => line.aboveFloor !== null || line.lastRate) && (
-        <div className="mt-4 rounded-xl border border-line bg-neutral px-3 py-2">
-          <p className="flex items-center gap-1 text-[13px] font-semibold text-muted"><LockIcon className="size-4" />Only you see this</p>
-          <ul className="mt-1 space-y-1 text-sm">
+        <PrivateStrip className="mt-4">
+          <ul className="space-y-0.5">
             {card.private.lines.map((line) => (
               <li key={line.id}>
                 <span className="font-medium">{line.label}: </span>
-                {line.aboveFloor !== null && <span className={line.aboveFloor < 0 ? "font-semibold text-bad-ink" : ""}>{floorGapText(line.aboveFloor)}</span>}
-                {line.lastRate && <span className="text-muted">{line.aboveFloor !== null ? " · " : ""}last time {line.lastRate}</span>}
+                {line.aboveFloor !== null && <span className={line.aboveFloor < 0 ? "font-bold text-danger" : ""}>{floorGapText(line.aboveFloor)}</span>}
+                {line.lastRate && <span>{line.aboveFloor !== null ? " · " : ""}last time {line.lastRate}</span>}
               </li>
             ))}
           </ul>
-        </div>
+        </PrivateStrip>
       )}
 
       <ErrorLine text={error} />
