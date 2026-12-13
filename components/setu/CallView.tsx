@@ -14,6 +14,8 @@ import { BehindTheCall } from "./BehindTheCall";
 import type { TurnTrace } from "@/lib/finale/trace";
 import { languageName } from "./BuyersPage";
 import { LiveCall, type AppControls } from "./LiveCall";
+import { Connecting } from "./Connecting";
+import type { ReactNode } from "react";
 
 interface CallData {
   call: CallRow & { final_terms: unknown; quotation: unknown; buyer: { id: string; name: string; language: string; city?: string | null } | null; deal?: { id: string; title: string; status: string } };
@@ -53,7 +55,7 @@ function waStatus(result: { ok: boolean; error?: string } | undefined) {
 }
 
 /** A call's live transcript (polled every second until it ends), final terms and quotation. */
-export function CallView({ callId, sellerName = "You", sellerLanguage = null, sellerPlace = null, app }: { callId: string; sellerName?: string; sellerLanguage?: string | null; sellerPlace?: string | null; app?: AppControls }) {
+export function CallView({ callId, sellerName = "You", sellerLanguage = null, sellerPlace = null, app, brief }: { callId: string; sellerName?: string; sellerLanguage?: string | null; sellerPlace?: string | null; app?: AppControls; /** "Before you call", shown while the phones ring. */ brief?: ReactNode }) {
   const [data, setData] = useState<CallData | null>(null);
   const [error, setError] = useState<string | null>(null);
   /** "Behind the call": off by default. */
@@ -147,6 +149,11 @@ export function CallView({ callId, sellerName = "You", sellerLanguage = null, se
 
   const card = live?.card ? <QuotationCard live={live} callId={call.id} buyer={{ name: buyerName, city: call.buyer?.city, language: languageName(call.buyer?.language ?? "") }} ended={isFinished(call.status) || call.ended_at !== null} /> : null;
   const running = !isFinished(call.status) && call.ended_at === null;
+
+  // While the phones ring: the Connecting screen, with the brief below.
+  if (running && full && ["dialing_seller", "dialing_buyer", "opening"].includes(call.status)) {
+    return <Connecting status={call.status} buyer={buyerName} app={call.path === "app"} brief={brief} onHide={() => setFull(false)} onEnd={app?.onHangup} />;
+  }
 
   if (live?.card && running && full) {
     return (

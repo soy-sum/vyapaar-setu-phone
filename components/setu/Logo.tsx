@@ -9,7 +9,7 @@ const STOPS = {
 } as const;
 
 /** The Setu mark (the waveform), `size` px tall. Same drawing as public/brand/setu-mark.svg. */
-export function SetuMark({ size = 28, light = false, className }: { size?: number; light?: boolean; className?: string }) {
+export function SetuMark({ size = 28, light = false, className, draw = false }: { size?: number; light?: boolean; className?: string; /** Motion 4: the mark draws itself once. */ draw?: boolean }) {
   const id = useId().replace(/:/g, "");
   return (
     <svg viewBox={MARK_VIEWBOX} height={size} width={Math.round(size * (984 / 510))} aria-hidden="true" className={className}>
@@ -18,7 +18,7 @@ export function SetuMark({ size = 28, light = false, className }: { size?: numbe
           {STOPS[light ? "light" : "dark"].map(([offset, color]) => <stop key={offset} offset={offset} stopColor={color} />)}
         </linearGradient>
       </defs>
-      <path d={MARK_PATH} fill="none" stroke={`url(#${id})`} strokeWidth="22" strokeLinecap="round" />
+      <path d={MARK_PATH} fill="none" stroke={`url(#${id})`} strokeWidth="22" strokeLinecap="round" {...(draw ? { pathLength: 1, strokeDasharray: 1, className: "animate-arch-draw" } : {})} />
     </svg>
   );
 }

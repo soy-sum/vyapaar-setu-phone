@@ -4,6 +4,8 @@ import { lineLabel, renderValue } from "@/lib/deal/lines";
 import { CATALOGUE } from "@/lib/catalogue";
 import { isOpenDeal } from "@/lib/finale/deal-status";
 import { dealTotal, lastRatesFrom } from "@/lib/finale/home";
+import { buyerBrief, planksLaid } from "@/lib/finale/brief";
+import { engineItemFor } from "@/lib/finale/db";
 
 export const dynamic = "force-dynamic";
 
@@ -33,17 +35,24 @@ export async function GET(request: Request, { params }: Context) {
     const seller = await db.seller();
     const buyer = await db.buyer(id);
     if (buyer.seller_id !== seller.id) throw invalid("Buyer not found.");
-    const deals = await db.deals(seller.id, buyer.id);
+    const [deals, products] = await Promise.all([db.deals(seller.id, buyer.id), db.products(seller.id)]);
     const rates = lastRatesFrom(deals);
+    const label = (itemId: string) => {
+      const item = CATALOGUE.find((c) => c.id === itemId);
+      return item ? lineLabel({ product: item.grade, sizeMm: item.sizeMm } as never) : itemId;
+    };
     return {
       buyer,
-      deals: deals.map((deal) => ({ id: deal.id, title: deal.title, status: deal.status, total: dealTotal(deal), dueDate: deal.due_date, updatedAt: deal.updated_at, open: isOpenDeal(deal.status) })),
-      owed: deals.filter((d) => d.status === "bill_sent").reduce((sum, d) => sum + (dealTotal(d) ?? 0), 0),
-      lastRates: Object.entries(rates).map(([itemId, price]) => {
-        const item = CATALOGUE.find((c) => c.id === itemId);
-        const label = item ? lineLabel({ product: item.grade, sizeMm: item.sizeMm } as never) : itemId;
-        return { label, rate: renderValue({ lineId: "", field: "price" }, price, "en-IN") };
+      deals: deals.map((deal) => ({ id: deal.id, title: deal.title, status: deal.status, total: dealTotal(deal), dueDate: deal.due_date, updatedAt: deal.updated_at, open: isOpenDeal(deal.status), laid: planksLaid(deal.terms) })),
+      /** "Before you call", from past deals only (seller only). */
+      brief: buyerBrief(deals),
+      /** The seller's floor for each product she sold this buyer (seller only, never sent to him). */
+      floors: Object.keys(rates).flatMap((itemId) => {
+        const product = products.find((p) => engineItemFor(p)?.id === itemId);
+        return product ? [{ label: label(itemId), floor: product.floor_price_paise / 100, unit: product.unit }] : [];
       }),
+      owed: deals.filter((d) => d.status === "bill_sent").reduce((sum, d) => sum + (dealTotal(d) ?? 0), 0),
+      lastRates: Object.entries(rates).map(([itemId, price]) => ({ label: label(itemId), rate: renderValue({ lineId: "", field: "price" }, price, "en-IN") })),
     };
   });
 }

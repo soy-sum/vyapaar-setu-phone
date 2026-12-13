@@ -9,19 +9,22 @@ import { useCallback, useEffect, useState } from "react";
 import { formatINR } from "@/lib/deal/format";
 import { api, dayText, problem } from "@/lib/finale/client";
 import type { CollectItem, Home, PingItem } from "@/lib/finale/home";
-import { Chip, PRIMARY, SECONDARY } from "../Icons";
-import { CARD, ErrorLine, SetuShell } from "./SetuShell";
+import { SetuMark } from "./Logo";
+import { MiniPlanks } from "./parts";
+import { ErrorLine, SetuShell } from "./SetuShell";
 
 interface HomeData {
-  seller: { name: string };
+  seller: { name: string; business?: string | null; language?: string };
+  /** Planks laid per open deal. */
+  laid?: Record<string, number>;
   home: Home;
   firstBill: string[];
   buyers: number;
 }
 
 const PING_TEXT: Record<PingItem["reason"], (buyer: string) => string> = {
-  no_reply: (buyer) => `${buyer} has not answered the summary for a day`,
-  change_asked: (buyer) => `${buyer} wants to change something`,
+  no_reply: () => "Summary sent, no reply for a day",
+  change_asked: () => "Asked to change something",
   no_agreement: () => "The last call ended without agreement",
   agreed_not_sent: () => "Agreed on the call; the summary did not go out",
 };
@@ -29,7 +32,8 @@ const PING_TEXT: Record<PingItem["reason"], (buyer: string) => string> = {
 function dueText(item: CollectItem) {
   if (item.overdueDays > 0) return { text: `${item.overdueDays} day${item.overdueDays === 1 ? "" : "s"} overdue`, tone: "bad" as const };
   if (item.overdueDays === 0) return { text: "Due today", tone: "attention" as const };
-  return { text: `Due ${dayText(item.dueDate)}`, tone: "neutral" as const };
+  if (item.overdueDays >= -7) return { text: `Due in ${-item.overdueDays} day${item.overdueDays === -1 ? "" : "s"}`, tone: "neutral" as const };
+  return { text: `Due ${dayText(item.dueDate).replace(/ \d{4}$/, "")}`, tone: "neutral" as const };
 }
 
 /** "98000 00002" → a wa.me link, from the seller's own WhatsApp. */
@@ -38,10 +42,30 @@ const waLink = (phone: string) => {
   return `https://wa.me/${digits.length === 10 ? `91${digits}` : digits}`;
 };
 
+const PhoneGlyph = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /></svg>
+);
+const MessageGlyph = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 5h16v11H9l-5 4z" /></svg>
+);
+const ROUND = "grid size-11 shrink-0 place-items-center rounded-full border-[1.5px] border-[#C9CFD8] bg-surface text-ink";
+const SMALL = "min-h-9 rounded-[10px] px-3 text-[13px] font-semibold disabled:opacity-60";
+
+/** An empty list: the mark, muted (DESIGN.md §2), and one line. */
+export function Empty({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col items-center gap-2 px-4 py-6 text-center">
+      <span className="opacity-40"><SetuMark size={48} /></span>
+      <p className="text-[14px] text-ink-2">{children}</p>
+    </div>
+  );
+}
+
 function CollectRow({ item, onDone }: { item: CollectItem; onDone: (message: string) => void }) {
   const [busy, setBusy] = useState<"remind" | "paid" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const due = dueText(item);
+  const overdue = item.overdueDays > 0;
 
   async function act(kind: "remind" | "paid") {
     if (kind === "paid" && !window.confirm(`Mark ${formatINR(item.amount)} from ${item.buyer} as paid?`)) return;
@@ -57,18 +81,18 @@ function CollectRow({ item, onDone }: { item: CollectItem; onDone: (message: str
   }
 
   return (
-    <li className="py-3">
-      <Link href={`/setu/deals/${item.dealId}`} className="flex flex-wrap items-baseline justify-between gap-2">
-        <span className="font-semibold">{item.buyer}</span>
-        <span className="font-display text-xl font-bold tabular-nums">{formatINR(item.amount)}</span>
+    <li className="px-3.5 py-3">
+      <Link href={`/setu/deals/${item.dealId}`} className="flex items-baseline justify-between gap-2">
+        <span className="min-w-0">
+          <span className="block truncate text-[15px] font-semibold">{item.buyer}</span>
+          <span className="block truncate text-[12px] text-ink-2">{item.title}</span>
+        </span>
+        <span className="text-[16px] font-bold tabular-nums">{formatINR(item.amount)}</span>
       </Link>
-      <div className="mt-1 flex flex-wrap items-center gap-2 text-sm">
-        <Chip tone={due.tone}>{due.text}</Chip>
-        <span className="text-muted">{item.title}</span>
-      </div>
-      <div className="mt-2 grid grid-cols-2 gap-2">
-        <button type="button" className={SECONDARY} disabled={busy !== null} onClick={() => void act("remind")}>{busy === "remind" ? "Sending…" : "Remind on WhatsApp"}</button>
-        <button type="button" className={SECONDARY} disabled={busy !== null} onClick={() => void act("paid")}>{busy === "paid" ? "Saving…" : "Mark paid"}</button>
+      <div className="mt-1.5 flex flex-wrap items-center gap-2">
+        <p className={`min-w-0 flex-1 text-[13px] ${overdue ? "font-semibold text-danger" : "text-ink-2"}`}>{due.text}</p>
+        <button type="button" className={`${SMALL} ${overdue ? "bg-primary text-white" : "border-[1.5px] border-primary bg-surface text-primary"}`} disabled={busy !== null} onClick={() => void act("remind")}>{busy === "remind" ? "Sending…" : "Remind on WhatsApp"}</button>
+        <button type="button" className={`${SMALL} border-[1.5px] border-[#C9CFD8] bg-surface text-ink`} disabled={busy !== null} onClick={() => void act("paid")}>{busy === "paid" ? "Saving…" : "Mark paid"}</button>
       </div>
       <ErrorLine text={error} />
     </li>
@@ -90,70 +114,76 @@ export function HomePage() {
   useEffect(() => { void load(); }, [load]);
 
   const home = data?.home;
-  return (
-    <SetuShell title={data ? `Namaste, ${data.seller.name}` : "Home"}>
-      <div className="mx-auto grid max-w-xl gap-5 pb-24">
-        <ErrorLine text={error} />
-        {notice && <p role="status" className="rounded-[10px] border border-good-edge bg-good px-3 py-2 text-sm text-good-ink">{notice}</p>}
+  const hero = (
+    <header className="-mx-4 -mt-6 bg-ink px-4 pb-4 pt-[18px] text-white sm:mx-auto sm:mt-0 sm:max-w-xl sm:rounded-[16px] sm:px-5">
+      <div className="mx-auto max-w-xl">
+        <div className="flex items-center justify-between gap-3 text-[14px] text-[#B9C0CA]">
+          <h1 className="font-normal"><span lang="hi">नमस्ते</span>{data ? `, ${data.seller.name}` : ""}</h1>
+          {data?.seller.business && <p className="truncate text-[13px]">{data.seller.business}</p>}
+        </div>
+        <p className="mt-1.5 text-[30px] font-bold leading-[1.15] tabular-nums">{home ? formatINR(home.dueThisWeek) : "…"}</p>
+        <p className="text-[14px] text-call-ink-soft">
+          to collect this week{home && <> · <span className={`tabular-nums ${home.overdue > 0 ? "font-semibold text-[#FFB4AB]" : ""}`}>{formatINR(home.overdue)} overdue</span></>}
+        </p>
+      </div>
+    </header>
+  );
 
-        {/* 1. To collect */}
-        <section className={CARD}>
-          <h2 className="font-display text-xl font-bold">To collect</h2>
-          {!home && <p className="mt-2 text-muted">Loading…</p>}
-          {home && home.toCollect.length === 0 && <p className="mt-2 text-muted">Nobody owes you money right now. Bills you send show up here with their due date.</p>}
-          <ul className="divide-y divide-line-soft">
+  return (
+    <SetuShell
+      title="Home"
+      hero={hero}
+      bottom={<Link href="/setu/buyers" className="flex min-h-[54px] w-full items-center justify-center gap-2.5 rounded-[14px] bg-primary text-[17px] font-semibold text-white"><PhoneGlyph />Call a buyer</Link>}
+    >
+      <div className="mx-auto grid max-w-xl gap-2">
+        <ErrorLine text={error} />
+        {notice && <p role="status" className="rounded-[10px] border border-paid bg-paid-bg px-3 py-2 text-sm text-paid">{notice}</p>}
+
+        {/* 1. To collect: most overdue first */}
+        <div className="flex items-baseline justify-between pt-1">
+          <h2 className="text-[16px] font-bold">To collect</h2>
+          {home && home.toCollect.length > 0 && <Link href="/setu/history" className="text-[13px] font-semibold text-primary">All deals</Link>}
+        </div>
+        <section className="rounded-[16px] border border-border bg-surface">
+          {!home && <p className="px-3.5 py-3 text-ink-2">Loading…</p>}
+          {home && home.toCollect.length === 0 && <Empty>Nobody owes you money right now. Bills you send show up here with their due date.</Empty>}
+          <ul className="divide-y divide-divider">
             {home?.toCollect.map((item) => <CollectRow key={item.dealId} item={item} onDone={(message) => { setNotice(message); void load(); }} />)}
           </ul>
         </section>
 
         {/* 2. To ping */}
-        <section className={CARD}>
-          <h2 className="font-display text-xl font-bold">To ping</h2>
-          {home && home.toPing.length === 0 && <p className="mt-2 text-muted">Nobody is waiting on you.</p>}
-          <ul className="divide-y divide-line-soft">
+        <h2 className="pt-3 text-[16px] font-bold">To ping</h2>
+        <section className="rounded-[16px] border border-border bg-surface">
+          {home && home.toPing.length === 0 && <Empty>Nobody is waiting on you.</Empty>}
+          <ul className="divide-y divide-divider">
             {home?.toPing.map((item) => (
-              <li key={item.dealId} className="py-3">
-                <Link href={`/setu/deals/${item.dealId}`} className="block">
-                  <span className="font-semibold">{item.buyer}</span>
-                  <span className="block text-sm text-muted">{PING_TEXT[item.reason](item.buyer)} · {item.title}</span>
+              <li key={item.dealId} className="flex items-center gap-2.5 px-3.5 py-3">
+                <Link href={`/setu/deals/${item.dealId}`} className="min-w-0 flex-1">
+                  <span className="block truncate text-[15px] font-semibold">{item.buyer}</span>
+                  <span className="block text-[13px] text-ink-2">{PING_TEXT[item.reason](item.buyer)}</span>
+                  {data?.laid?.[item.dealId] !== undefined && (
+                    <span className="mt-1 flex items-center gap-2 text-[12px] text-ink-2"><MiniPlanks laid={data.laid[item.dealId]} />{item.title}</span>
+                  )}
                 </Link>
-                <div className="mt-2 grid grid-cols-2 gap-2">
-                  <Link href={`/setu/buyers/${item.buyerId}`} className={`${SECONDARY} flex items-center justify-center`}>Call</Link>
-                  {item.phone
-                    ? <a href={waLink(item.phone)} target="_blank" rel="noreferrer" className={`${SECONDARY} flex items-center justify-center`}>Message</a>
-                    : <span />}
-                </div>
+                <Link href={`/setu/buyers/${item.buyerId}`} aria-label={`Call ${item.buyer}`} className={ROUND}><PhoneGlyph /></Link>
+                {item.phone && <a href={waLink(item.phone)} target="_blank" rel="noreferrer" aria-label={`Message ${item.buyer} on WhatsApp`} className={ROUND}><MessageGlyph /></a>}
               </li>
             ))}
           </ul>
         </section>
 
-        {/* 3. One line */}
-        {home && (
-          <p className="text-center font-semibold tabular-nums">
-            {formatINR(home.dueThisWeek)} to collect this week · <span className={home.overdue > 0 ? "text-bad-ink" : ""}>{formatINR(home.overdue)} overdue</span>
-          </p>
-        )}
-
-        {/* 4. Get ready for your first bill */}
+        {/* 3. Get ready for your first bill */}
         {data && data.firstBill.length > 0 && (
-          <section className={`${CARD} border-attention-edge`}>
-            <h2 className="font-display text-xl font-bold">Get ready for your first bill</h2>
-            <p className="mt-1 text-muted">Bills need these. Add them once:</p>
-            <ul className="mt-2 list-disc pl-5">{data.firstBill.map((gap) => <li key={gap}>{gap}</li>)}</ul>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <Link href="/setu/profile" className={`${SECONDARY} flex items-center`}>Open profile</Link>
-              <Link href="/setu/catalogue" className={`${SECONDARY} flex items-center`}>Open products</Link>
+          <section className="mt-3 rounded-[16px] border-[1.5px] border-dashed border-primary bg-surface px-4 py-3">
+            <h2 className="text-[16px] font-bold">Get ready for your first bill</h2>
+            <p className="mt-0.5 text-[14px] text-ink-2">Bills need these. Add them once: {data.firstBill.join(", ")}.</p>
+            <div className="mt-2.5 flex flex-wrap gap-2">
+              <Link href="/setu/profile" className={`${SMALL} flex items-center border-[1.5px] border-primary text-primary`}>Open profile</Link>
+              <Link href="/setu/catalogue" className={`${SMALL} flex items-center border-[1.5px] border-[#C9CFD8]`}>Open products</Link>
             </div>
           </section>
         )}
-      </div>
-
-      {/* 5. Call a buyer: the main action, pinned at the bottom. */}
-      <div className="fixed inset-x-0 bottom-0 border-t border-line bg-surface px-5 py-3">
-        <div className="mx-auto max-w-xl">
-          <Link href="/setu/buyers" className={`${PRIMARY} flex w-full items-center justify-center text-lg`}>Call a buyer</Link>
-        </div>
       </div>
     </SetuShell>
   );

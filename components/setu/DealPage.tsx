@@ -13,7 +13,7 @@ import { api, DEAL_STATUS_TEXT, dayText, problem, savedPasscode } from "@/lib/fi
 import { dueDate } from "@/lib/finale/deal-status";
 import type { DealRow, DocumentRow } from "@/lib/finale/db";
 import { LANGUAGES } from "@/lib/languages";
-import { FileIcon, PRIMARY, SECONDARY } from "../Icons";
+import { FileIcon, SECONDARY } from "../Icons";
 import { languageName } from "./BuyersPage";
 import { SetuMark } from "./Logo";
 import { StatusPill } from "./parts";
