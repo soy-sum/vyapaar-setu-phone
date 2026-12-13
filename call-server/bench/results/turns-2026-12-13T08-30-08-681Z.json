@@ -1,0 +1,158 @@
+{
+ "sttMs": 950,
+ "ttsFirstMs": 205,
+ "summary": {
+  "turns": 20,
+  "withoutFigures": 8,
+  "fastPathUsed": 8,
+  "failed": 1,
+  "interpreter_p50": 916,
+  "interpreter_p90": 1603,
+  "turn_p50": 2071,
+  "turn_p90": 2758,
+  "fast_turn_p50": 1737,
+  "figure_turn_p90": 2758
+ },
+ "rows": [
+  {
+   "id": "sample-1",
+   "figures": true,
+   "path": "full",
+   "ms": 1603,
+   "turn": 2758
+  },
+  {
+   "id": "sample-2",
+   "figures": true,
+   "path": "full",
+   "ms": 1073,
+   "turn": 2228
+  },
+  {
+   "id": "sample-3",
+   "figures": true,
+   "path": "full",
+   "ms": 896,
+   "turn": 2051
+  },
+  {
+   "id": "sample-4",
+   "figures": true,
+   "path": "failed",
+   "ms": 6000,
+   "turn": 7155
+  },
+  {
+   "id": "sample-5",
+   "figures": true,
+   "path": "full",
+   "ms": 1123,
+   "turn": 2278
+  },
+  {
+   "id": "sample-7",
+   "figures": true,
+   "path": "full",
+   "ms": 965,
+   "turn": 2120
+  },
+  {
+   "id": "sample-8",
+   "figures": true,
+   "path": "full",
+   "ms": 916,
+   "turn": 2071
+  },
+  {
+   "id": "sample-9-seller",
+   "figures": false,
+   "path": "fast",
+   "ms": 503,
+   "turn": 1658
+  },
+  {
+   "id": "sample-9-buyer",
+   "figures": false,
+   "path": "fast",
+   "ms": 582,
+   "turn": 1737
+  },
+  {
+   "id": "demo-1",
+   "figures": true,
+   "path": "full",
+   "ms": 1251,
+   "turn": 2406
+  },
+  {
+   "id": "demo-2",
+   "figures": true,
+   "path": "full",
+   "ms": 1517,
+   "turn": 2672
+  },
+  {
+   "id": "demo-3",
+   "figures": true,
+   "path": "full",
+   "ms": 1416,
+   "turn": 2571
+  },
+  {
+   "id": "demo-4",
+   "figures": true,
+   "path": "full",
+   "ms": 889,
+   "turn": 2044
+  },
+  {
+   "id": "demo-5",
+   "figures": true,
+   "path": "full",
+   "ms": 1298,
+   "turn": 2453
+  },
+  {
+   "id": "demo-6",
+   "figures": false,
+   "path": "fast",
+   "ms": 1802,
+   "turn": 2957
+  },
+  {
+   "id": "real-1",
+   "figures": false,
+   "path": "fast",
+   "ms": 543,
+   "turn": 1698
+  },
+  {
+   "id": "real-2",
+   "figures": false,
+   "path": "fast",
+   "ms": 754,
+   "turn": 1909
+  },
+  {
+   "id": "real-3",
+   "figures": false,
+   "path": "fast",
+   "ms": 590,
+   "turn": 1745
+  },
+  {
+   "id": "real-4",
+   "figures": false,
+   "path": "fast",
+   "ms": 527,
+   "turn": 1682
+  },
+  {
+   "id": "real-5",
+   "figures": false,
+   "path": "fast",
+   "ms": 612,
+   "turn": 1767
+  }
+ ]
+}
